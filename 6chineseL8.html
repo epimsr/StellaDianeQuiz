@@ -112,6 +112,11 @@ h1 small{display:block;font-size:.55em;margin-top:2px;letter-spacing:.1em;color:
 .opts button.wrong{border-color:var(--mark);color:var(--mark);text-decoration:line-through}
 .opts button:disabled{cursor:default;opacity:.95}
 .q .ex{margin-bottom:14px}
+.writing .ex{font-family:var(--kai);font-size:22px;line-height:1.6;color:var(--ok);border-left:5px solid var(--ok);padding:6px 12px;background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.hintbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
+.hintbox:empty{display:none}
+.hintbox small{color:var(--muted);font-size:13px}
+.tag.hint{background:var(--muted);color:#fff}
 .pads{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
 .writing,.writing *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .pads{touch-action:none;gap:10px 6px}
@@ -269,7 +274,7 @@ function report(){const list=Object.values(RECS).filter(r=>MODES[r.m]&&Array.isA
     const head=`<div class="rhead"><strong>${fmt(r.t)}　${MODES[r.m][0]}</strong><span class="rs">${wr?wrStat(r):`<em>${Number(r.score)||0}</em> / ${r.items.length}`}</span></div>`;
     const rows=r.items.map((it,i)=>{const w=find(it.w);if(!w)return"";
       if(wr)return `<div class="ritem${Number(it.n)>1?" again":""}"><div class="kid">${[...w[0]].map((_,c)=>`<canvas class="mini-pad" width="160" height="160" data-r="${id}" data-i="${i}" data-c="${c}" aria-label="孩子寫的字"></canvas>`).join("")}</div>
-        <div class="ans">${wordHTML(w)}</div>${Number(it.n)>1?`<span class="tag try">第 ${Number(it.n)} 次</span>`:""}<div class="row"><button type="button" class="mini g${it.g===true?" on ok":""}" data-g="1" data-r="${id}" data-i="${i}">○ 對</button><button type="button" class="mini g${it.g===false?" on no":""}" data-g="0" data-r="${id}" data-i="${i}">✗ 要訂正</button></div></div>`;
+        <div class="ans">${wordHTML(w)}</div>${Number(it.n)>1?`<span class="tag try">第 ${Number(it.n)} 次</span>`:""}${Number(it.h)>0?`<span class="tag hint">看了提示 ${Number(it.h)} 次</span>`:""}<div class="row"><button type="button" class="mini g${it.g===true?" on ok":""}" data-g="1" data-r="${id}" data-i="${i}">○ 對</button><button type="button" class="mini g${it.g===false?" on no":""}" data-g="0" data-r="${id}" data-i="${i}">✗ 要訂正</button></div></div>`;
       return it.ok?"":`<div class="ritem"><span class="tag wait">答錯</span><div class="ans">${wordHTML(w)}</div>${it.pick?`<span class="pick">選了「${esc(it.pick)}」</span>`:""}</div>`}).join("");
     return `<div class="rec">${head}${rows||(wr?"":`<p class="def">全部答對。</p>`)}<div class="row">${wrongOf(r).length?`<button type="button" class="btn" data-redo="${id}">✏️ 重練${wr?"要訂正":"答錯"}的 ${wrongOf(r).length} 個語詞</button>`:""}<button type="button" class="mini del" data-del="${id}">刪除這筆</button></div></div>`}).join("");
   const ink=inkColor(),red=getComputedStyle(document.documentElement).getPropertyValue("--mark").trim()||"#cf2259";rbody.querySelectorAll(".mini-pad").forEach(c=>{const r=RECS[c.dataset.r],it=r&&r.items[c.dataset.i];if(it&&Array.isArray(it.s))drawStrokes(c,it.s[c.dataset.c],Number(it.n)>1?red:ink)})}
@@ -298,12 +303,15 @@ function show(){const q=S.qs[S.i],zs=q.w[1].split(" "),wr=q.m==="wr";let p,area;
   if(q.m==="zy")p=`<p class="ask">這是哪一個語詞？</p><p class="prompt">${zs.map(z=>`<span>${z}</span>`).join("")}${say}</p>`;
   else if(q.m==="def")p=`<p class="ask">哪一個語詞是這個意思？</p><p class="prompt txt">${q.w[2]}${say}</p>`;
   else if(q.m==="ch")p=`<p class="ask">「？」的格子要填哪一個字？</p><p class="prompt">${wordHTML(q.w,q.bi)}${say}</p>`;
-  else p=`<p class="ask">聽發音、看注音，用手指把語詞寫在格子裡。</p><p class="prompt">${say}</p>`;
-  if(wr)area=`<div class="pads">${zs.map(z=>`<span class="cell"><canvas class="pad" width="220" height="220" aria-label="書寫格"></canvas>${zyHTML(z)}</span>`).join("")}</div>
+  else p=`<p class="ask">聽發音、看注音和例句，用手指把語詞寫在格子裡。</p><p class="prompt">${say}<button type="button" class="mini" data-act="hint">💡 提示</button></p>`;
+  if(wr)area=`<div id="hintBox" class="hintbox"></div><div class="pads">${zs.map(z=>`<span class="cell"><canvas class="pad" width="220" height="220" aria-label="書寫格"></canvas>${zyHTML(z)}</span>`).join("")}</div>
    <div class="row" id="wrBtns">${prevBtn()}<button type="button" class="btn ghost" data-act="undo">↩ 少一筆</button><button type="button" class="btn ghost" data-act="clear">清除重寫</button><button type="button" class="btn" data-act="check">寫好了</button></div>`;
   else area=`<div class="opts">${q.opts.map(o=>`<button type="button" data-o="${o}">${o}</button>`).join("")}</div>`;
   body.innerHTML=`<div class="row nav">${homeBtn}</div><div class="q${wr?" writing":""}"><div class="bar"><span>${MODES[q.m][0]}</span><span>第 ${S.i+1} / ${S.qs.length} 題${wr?"":"　答對 "+S.score}</span></div>${p}${blankEx(q.w)}${area}<div id="fb"></div></div>`;
-  if(wr)initPads()}
+  if(wr){HINTS=0;clearTimeout(HT);initPads()}}
+let HINTS=0,HT=null;
+function hint(){const q=S.qs[S.i],box=$("#hintBox");if(!box)return;HINTS++;
+  box.innerHTML=wordHTML(q.w)+`<small>提示只顯示 3 秒，記住後自己寫。</small>`;clearTimeout(HT);HT=setTimeout(()=>{const b=$("#hintBox");if(b)b.innerHTML=""},3000)}
 function initPads(){const ink=inkColor();PADS=[];
   body.querySelectorAll(".pad").forEach(c=>{const P={c,strokes:[],cur:null,id:null};PADS.push(P);
     const pt=(cx,cy)=>{const r=c.getBoundingClientRect();return[Math.round((cx-r.left)*220/r.width),Math.round((cy-r.top)*220/r.height)]};
@@ -333,7 +341,7 @@ function answer(btn){const q=S.qs[S.i],ok=btn.dataset.o===q.ans;
   body.querySelectorAll(".opts button").forEach(b=>{b.disabled=true;if(b.dataset.o===q.ans)b.classList.add("right");else if(b===btn)b.classList.add("wrong")});
   if(ok)S.score++;else S.miss.push(q);S.log.push({w:q.w[0],ok,pick:btn.dataset.o});
   feedback(q,ok?"答對了！":"再記一次，正確答案是：",ok?"ok":"no")}
-function check(){const q=S.qs[S.i];const n=S.log.filter(x=>x.w===q.w[0]).length+1;S.log.push({w:q.w[0],s:PADS.map(P=>P.strokes),g:null,n});
+function check(){const q=S.qs[S.i];const n=S.log.filter(x=>x.w===q.w[0]).length+1;S.log.push({w:q.w[0],s:PADS.map(P=>P.strokes),g:null,n,h:HINTS});clearTimeout(HT);
   PADS.forEach(P=>P.c.classList.add("done"));PADS=PADS.map(P=>({...P,cur:null}));$("#wrBtns").remove();
   feedback(q,`第 ${n} 次記下來了。對對看，正確的寫法是：`,"ok",`${prevBtn()}<button type="button" class="btn ghost" data-act="rewrite">✏️ 寫錯了，重寫一次</button>`)}
 function end(){const n=S.qs.length,wr=S.m==="wr";
@@ -355,6 +363,7 @@ body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)retur
   else if(a==="clear")PADS.forEach(P=>{P.strokes.length=0;drawStrokes(P.c,P.strokes,ink)});
   else if(a==="undo"){const P=LASTPAD&&LASTPAD.strokes.length?LASTPAD:PADS.slice().reverse().find(p=>p.strokes.length);if(P){P.strokes.pop();drawStrokes(P.c,P.strokes,ink)}}
   else if(a==="check")check();
+  else if(a==="hint")hint();
   else if(a==="rewrite")show();
   else if(a==="prev"){if(S.i>0){S.i--;show()}}
   else if(a==="next"){S.i++;S.i<S.qs.length?show():end()}
