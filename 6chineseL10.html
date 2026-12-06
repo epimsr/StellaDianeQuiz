@@ -113,6 +113,7 @@ h1 small{display:block;font-size:.55em;margin-top:2px;letter-spacing:.1em;color:
 .opts button:disabled{cursor:default;opacity:.95}
 .q .ex{margin-bottom:14px}
 .writing .ex{font-family:var(--kai);font-size:22px;line-height:1.6;color:var(--ok);border-left:5px solid var(--ok);padding:6px 12px;background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.wdef{font-size:18px;margin:0 0 12px}
 .hintbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
 .hintbox:empty{display:none}
 .hintbox small{color:var(--muted);font-size:13px}
@@ -314,11 +315,11 @@ function show(){const q=S.qs[S.i],zs=q.w[1].split(" "),wr=q.m==="wr";let p,area;
   if(wr)area=`<div id="hintBox" class="hintbox"></div><div class="pads">${zs.map(z=>`<span class="cell"><canvas class="pad" width="220" height="220" aria-label="書寫格"></canvas>${zyHTML(z)}</span>`).join("")}</div>
    <div class="row" id="wrBtns">${prevBtn()}<button type="button" class="btn ghost" data-act="undo">↩ 少一筆</button><button type="button" class="btn ghost" data-act="clear">清除重寫</button><button type="button" class="btn" data-act="check">寫好了</button></div>`;
   else area=`<div class="opts">${q.opts.map(o=>`<button type="button" data-o="${o}">${o}</button>`).join("")}</div>`;
-  body.innerHTML=`<div class="row nav">${homeBtn}</div><div class="q${wr?" writing":""}"><div class="bar"><span>${MODES[q.m][0]}</span><span>第 ${S.i+1} / ${S.qs.length} 題${wr?"":"　答對 "+S.score}</span></div>${p}${blankEx(q.w)}${area}<div id="fb"></div></div>`;
+  body.innerHTML=`<div class="row nav">${homeBtn}</div><div class="q${wr?" writing":""}"><div class="bar"><span>${MODES[q.m][0]}</span><span>第 ${S.i+1} / ${S.qs.length} 題${wr?"":"　答對 "+S.score}</span></div>${p}${wr&&q.w[2]?`<p class="def wdef">${q.w[2]}</p>`:""}${blankEx(q.w)}${area}<div id="fb"></div></div>`;
   if(wr){HINTS=0;clearTimeout(HT);initPads()}}
 let HINTS=0,HT=null;
 function hint(){const q=S.qs[S.i],box=$("#hintBox");if(!box)return;HINTS++;
-  box.innerHTML=wordHTML(q.w)+`<small>提示只顯示 3 秒，記住後自己寫。</small>`;clearTimeout(HT);HT=setTimeout(()=>{const b=$("#hintBox");if(b)b.innerHTML=""},3000)}
+  box.innerHTML=wordHTML(q.w)+`<small>提示只顯示 2 秒，記住後自己寫。</small>`;clearTimeout(HT);HT=setTimeout(()=>{const b=$("#hintBox");if(b)b.innerHTML=""},2000)}
 function initPads(){const ink=inkColor();PADS=[];
   body.querySelectorAll(".pad").forEach(c=>{const P={c,strokes:[],cur:null,id:null};PADS.push(P);
     const pt=(cx,cy)=>{const r=c.getBoundingClientRect();return[Math.round((cx-r.left)*220/r.width),Math.round((cy-r.top)*220/r.height)]};
@@ -340,8 +341,8 @@ document.addEventListener("touchmove",e=>{if(PADS.some(P=>P.cur))e.preventDefaul
 const prevBtn=()=>S.m==="wr"&&S.i>0?`<button type="button" class="btn ghost" data-act="prev">↑ 回上一題</button>`:"";
 const nextBtn=()=>`<button type="button" class="btn" data-act="next">${S.i+1<S.qs.length?"下一題":(S.m==="wr"?"完成":"看成績")}</button>`;
 function feedback(q,verdict,cls,extra){
-  $("#fb").innerHTML=`<div class="fb"><span class="verdict ${cls}">${verdict}</span>${wordHTML(q.w)}
-   ${q.w[2]?`<p class="def">${q.w[2]}</p>`:""}${fullEx(q.w)}
+  $("#fb").innerHTML=`<div class="fb">${verdict?`<span class="verdict ${cls}">${verdict}</span>`:""}${wordHTML(q.w)}
+   ${q.w[2]&&q.m!=="wr"?`<p class="def">${q.w[2]}</p>`:""}${fullEx(q.w)}
    <div class="row"><button type="button" class="btn ghost" data-act="replay">🔊 重播</button>${extra||""}${nextBtn()}</div></div>`;
   speak(q.w[0])}
 function answer(btn){const q=S.qs[S.i],ok=btn.dataset.o===q.ans;
@@ -350,7 +351,7 @@ function answer(btn){const q=S.qs[S.i],ok=btn.dataset.o===q.ans;
   feedback(q,ok?"答對了！":"再記一次，正確答案是：",ok?"ok":"no")}
 function check(){const q=S.qs[S.i];const n=S.log.filter(x=>x.w===q.w[0]).length+1;S.log.push({w:q.w[0],s:PADS.map(P=>P.strokes),g:null,n,h:HINTS});clearTimeout(HT);
   PADS.forEach(P=>P.c.classList.add("done"));PADS=PADS.map(P=>({...P,cur:null}));$("#wrBtns").remove();
-  feedback(q,`第 ${n} 次記下來了。對對看，正確的寫法是：`,"ok",`${prevBtn()}<button type="button" class="btn ghost" data-act="rewrite">✏️ 寫錯了，重寫一次</button>`)}
+  feedback(q,"","ok",`${prevBtn()}<button type="button" class="btn ghost" data-act="rewrite">✏️ 寫錯了，重寫一次</button>`)}
 function end(){const n=S.qs.length,wr=S.m==="wr";
   if(!S.saved){S.saved=true;saveRec({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),m:S.m,score:S.score,items:S.log})}
   PADS=[];
