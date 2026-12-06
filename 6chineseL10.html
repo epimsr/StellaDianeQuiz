@@ -27,9 +27,13 @@ main{max-width:860px;margin:0 auto;padding:0 16px 48px}
 .speed div{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:center}
 .speed span{font-size:14px;color:var(--muted);margin-right:auto}
 .speed button{border:2px solid var(--line);background:var(--sheet);border-radius:8px;padding:4px 12px;font-weight:500}
+.homelink{border:2px solid var(--line);background:var(--sheet);border-radius:8px;padding:4px 10px;font-weight:500;color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.homelink[hidden]{display:none}
+@media (max-width:520px){.homelink:not([hidden]){margin-right:auto}.homelink:not([hidden])~span{display:none}}
 .speed button[aria-pressed="true"]{background:var(--line);color:var(--sheet)}
 </style>
 <div class="speed"><div>
+  <a class="homelink" id="homeLink" href="index.html" hidden>🏠 首頁</a>
   <span>朗讀語速</span>
   <button type="button" data-rate="0.5" aria-pressed="false">慢🐢</button>
   <button type="button" data-rate="1" aria-pressed="true">正常🚶</button>
@@ -363,6 +367,8 @@ body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)retur
   else if(a==="report")tab("report");
   else if(a==="fix")redo("wr",pendingFix());
   else if(a==="menu"){try{speechSynthesis.cancel()}catch(_){}PADS=[];menu()}});
+/* 首頁連結：放在自己的網站（和 index.html 同資料夾）時才顯示 */
+if(!window.claude&&!/claude|anthropic/i.test(location.hostname))$("#homeLink").hidden=false;
 </script>
 </body>
 </html>
