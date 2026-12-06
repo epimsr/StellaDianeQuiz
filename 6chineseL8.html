@@ -29,11 +29,14 @@ main{max-width:860px;margin:0 auto;padding:0 16px 48px}
 .speed button{border:2px solid var(--line);background:var(--sheet);border-radius:8px;padding:4px 12px;font-weight:500}
 .homelink{border:2px solid var(--line);background:var(--sheet);border-radius:8px;padding:4px 10px;font-weight:500;color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 .homelink[hidden]{display:none}
-@media (max-width:520px){.homelink:not([hidden]){margin-right:auto}.homelink:not([hidden])~span{display:none}}
+.homelink:not([hidden]){margin-right:auto}.homelink:not([hidden])~span{display:none}
+.speed button{white-space:nowrap}
+@media (max-width:520px){.speed div{gap:6px}.homelink{font-size:14px;padding:4px 8px}.homelink:not([hidden])~button{padding:4px 7px;font-size:15px}}
+@media (max-width:380px){.homelink{font-size:13px;padding:4px 6px}.homelink:not([hidden])~button{padding:4px 5px;font-size:14px}}
 .speed button[aria-pressed="true"]{background:var(--line);color:var(--sheet)}
 </style>
 <div class="speed"><div>
-  <a class="homelink" id="homeLink" href="index.html" hidden>🏠 首頁</a>
+  <a class="homelink" id="homeLink" href="index.html" hidden>🏠 回到帥帥家首頁</a>
   <span>朗讀語速</span>
   <button type="button" data-rate="0.5" aria-pressed="false">慢🐢</button>
   <button type="button" data-rate="1" aria-pressed="true">正常🚶</button>
