@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>語詞練習－小六（上）第十課 戲術</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 版面構想：一本攤開的語詞簿。深藍格線、田字格、右側直排注音，桃紅頁碼章當重點色。 */
+:root{--paper:#eef0f6;--sheet:#fff;--ink:#1d2350;--line:#2a3180;--grid:#c9cde0;--mark:#cf2259;--ok:#17805a;--muted:#646a8c;
+--kai:"LXGW WenKai TC","BiauKai","DFKai-SB","Kaiti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#12142a;--sheet:#1c1f3d;--ink:#e9ebf8;--line:#939be6;--grid:#3a3f6e;--mark:#ff7099;--ok:#5fd39c;--muted:#a4a9ca;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#12142a;--sheet:#1c1f3d;--ink:#e9ebf8;--line:#939be6;--grid:#3a3f6e;--mark:#ff7099;--ok:#5fd39c;--muted:#a4a9ca;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+main{max-width:860px;margin:0 auto;padding:0 16px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.speed{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--line);padding:8px 16px}
+.speed div{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.speed span{font-size:14px;color:var(--muted);margin-right:auto}
+.speed button{border:2px solid var(--line);background:var(--sheet);border-radius:8px;padding:4px 12px;font-weight:500}
+.speed button[aria-pressed="true"]{background:var(--line);color:var(--sheet)}
+</style>
+<div class="speed"><div>
+  <span>朗讀語速</span>
+  <button type="button" data-rate="0.5" aria-pressed="false">慢🐢</button>
+  <button type="button" data-rate="1" aria-pressed="true">正常🚶</button>
+  <button type="button" data-rate="1.5" aria-pressed="false">快🐇</button>
+</div></div>
+
+<main>
+<style>
+header{display:flex;align-items:center;gap:14px;padding:22px 0 14px}
+h1{font-family:var(--kai);font-size:clamp(24px,6.4vw,38px);margin:0;letter-spacing:.06em;line-height:1.25;min-width:0}
+h1 small{display:block;font-size:.55em;margin-top:2px;letter-spacing:.1em;color:var(--muted);font-weight:400}
+.pg{flex:none;display:flex;gap:6px}
+.pg b{width:36px;height:36px;border-radius:50%;background:var(--mark);color:#fff;display:grid;place-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tabs button{flex:1;min-width:0;border:2px solid var(--line);background:transparent;border-radius:10px 10px 0 0;font-family:var(--kai);font-size:20px;font-weight:700;padding:8px}
+.tabs button[aria-selected="true"]{background:var(--line);color:var(--sheet)}
+</style>
+<header>
+  <h1>語詞練習<small>小六（上）　第十課 戲術</small></h1>
+</header>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tab-cards" aria-selected="true">語詞卡</button>
+  <button type="button" role="tab" id="tab-quiz" aria-selected="false">測驗</button>
+  <button type="button" role="tab" id="tab-report" aria-selected="false">成績單</button>
+</div>
+
+<style>
+.hint{font-size:14px;color:var(--muted);margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{background:var(--sheet);border:2px solid var(--line);border-radius:6px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card.w4{grid-column:span 2}
+.card:active{transform:translateY(1px)}
+.word{display:flex;flex-wrap:wrap;gap:2px}
+.cell{display:flex;align-items:stretch}
+.zi{width:52px;height:52px;border:1.5px solid var(--line);display:grid;place-items:center;font-family:var(--kai);font-size:38px;line-height:1;
+ background:linear-gradient(var(--grid),var(--grid)) 50% 0/1px 100% no-repeat,linear-gradient(var(--grid),var(--grid)) 0 50%/100% 1px no-repeat}
+.zi.blank{color:var(--mark)}
+.zy{width:20px;display:flex;align-items:center;justify-content:flex-start;font-family:var(--kai);font-size:12px;line-height:1;position:relative;padding-left:2px}
+.zy i{font-style:normal;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-1px}
+.zy u{text-decoration:none;font-size:13px;margin-left:-1px}
+.zy.light{flex-direction:column;justify-content:center;align-items:flex-start}
+.def{font-size:15px;line-height:1.5;margin:0}
+.ai{font-size:11px;color:var(--muted);border:1px solid var(--grid);border-radius:4px;padding:0 4px;margin-right:4px;white-space:nowrap}
+.ex{font-size:15px;line-height:1.6;margin:0}
+.hl{color:var(--mark)}
+.mini{border:1.5px solid var(--line);background:transparent;border-radius:8px;padding:2px 12px;font-family:var(--sans);font-size:14px;font-weight:500;min-height:42px;white-space:nowrap}
+.card .row{margin-top:auto}
+.home{margin-bottom:10px;background:var(--sheet)}
+.btn.fix{width:100%;margin-bottom:12px;background:var(--mark);border-color:var(--mark);color:#fff;font-size:17px;min-height:52px}
+.nav{gap:8px}
+@media (max-width:520px){.cards{grid-template-columns:1fr 1fr}.card{padding:10px}.zi{width:44px;height:44px;font-size:32px}.zy{width:17px;font-size:11px}.card.w4{grid-column:1/-1}}
+@media (max-width:360px){.cards{grid-template-columns:1fr}}
+</style>
+<section id="cards">
+  <p class="hint">按 🔊 可以聽語詞發音。</p>
+  <div class="cards" id="cardList"></div>
+</section>
+
+<style>
+#quiz[hidden],#cards[hidden]{display:none}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.modes button{background:var(--sheet);border:2px solid var(--line);border-radius:6px;padding:14px 10px;text-align:left}
+.modes strong{font-family:var(--kai);font-size:22px;display:block}
+.modes small{color:var(--muted);font-size:13px}
+.q{background:var(--sheet);border:2px solid var(--line);border-radius:6px;padding:18px 16px}
+.bar{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.ask{font-size:15px;color:var(--muted);margin:0 0 8px}
+.prompt{font-family:var(--kai);font-size:26px;line-height:1.5;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.prompt.txt{font-family:var(--sans);font-size:19px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{background:var(--sheet);border:2px solid var(--line);border-radius:8px;font-family:var(--kai);font-size:26px;padding:10px 6px;min-height:58px}
+.opts button.right{border-color:var(--ok);background:var(--ok);color:#fff}
+.opts button.wrong{border-color:var(--mark);color:var(--mark);text-decoration:line-through}
+.opts button:disabled{cursor:default;opacity:.95}
+.q .ex{margin-bottom:14px}
+.pads{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.writing,.writing *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.pads{touch-action:none;gap:10px 6px}
+.pad{width:min(33vw,170px);aspect-ratio:1;border:2px solid var(--line);touch-action:none;cursor:crosshair;
+ background:linear-gradient(var(--grid),var(--grid)) 50% 0/1px 100% no-repeat,linear-gradient(var(--grid),var(--grid)) 0 50%/100% 1px no-repeat,var(--sheet)}
+.pad.done{pointer-events:none}
+.fb{margin-top:16px;border-top:1.5px dashed var(--grid);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.fb .verdict{font-weight:700;font-size:17px}
+.fb .verdict.ok{color:var(--ok)}.fb .verdict.no{color:var(--mark)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:2px solid var(--line);background:var(--line);color:var(--sheet);border-radius:8px;padding:8px 14px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.score{font-family:var(--kai);font-size:44px;margin:4px 0;font-variant-numeric:tabular-nums}
+.score em{font-style:normal;color:var(--mark)}
+.miss{display:flex;flex-direction:column;gap:12px;margin:12px 0 16px}
+@media (max-width:520px){.modes{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.opts button{font-size:24px}}
+</style>
+<section id="quiz" hidden>
+  <div id="quizBody"></div>
+</section>
+
+<style>
+#report[hidden]{display:none}
+.rec{background:var(--sheet);border:2px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:12px}
+.rhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rhead strong{font-family:var(--kai);font-size:19px;color:var(--ink);line-height:1.4}
+.rs{margin-left:auto;font-size:16px;color:var(--ink)}.rs em{font-style:normal;font-weight:700;color:var(--mark);font-size:20px}
+.tag{font-size:12px;border-radius:4px;padding:1px 6px;font-weight:700;white-space:nowrap}
+.tag.try{background:var(--mark);color:#fff}
+.ritem.again .mini-pad{border-color:var(--mark)}
+.tag.wait{background:var(--mark);color:#fff}.tag.done{background:var(--ok);color:#fff}
+.ritem{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-top:1.5px dashed var(--grid);padding-top:10px}
+.kid{display:flex;gap:3px;flex-wrap:wrap}
+.mini-pad{width:clamp(56px,17vw,84px);aspect-ratio:1;border:1.5px solid var(--line);
+ background:linear-gradient(var(--grid),var(--grid)) 50% 0/1px 100% no-repeat,linear-gradient(var(--grid),var(--grid)) 0 50%/100% 1px no-repeat,var(--sheet)}
+.pick{font-size:14px;color:var(--muted)}
+.mini.g.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.mini.g.on.no{background:var(--mark);border-color:var(--mark);color:#fff}
+.mini.del{border-color:var(--grid);color:var(--muted);margin-left:auto}
+</style>
+<section id="report" hidden>
+  <div id="reportBody"></div>
+</section>
+
+<style>
+footer{margin-top:32px;border-top:2px solid var(--line);padding-top:12px;font-size:13px;color:var(--muted)}
+footer p{margin:0 0 6px}
+</style>
+<footer>
+  <p><strong>AI 自行補充：</strong>語詞簿上只有語詞和注音。每個語詞的解釋、例句、「選對的字」裡的干擾選項，都是 AI 另外加的，請以課本和老師的說明為準。</p>
+  <p>「亦如俗戲」照簿子上的字和注音收錄，沒有附解釋和例句。「書寫」不會自動判斷筆畫對錯，寫的字會記到成績單，由家長批改。</p>
+</footer>
+</main>
+
+<script>
+// [語詞, 注音(以空白分字), 解釋(AI 自行補充)]
+const WORDS=[
+["空蕩蕩","ㄎㄨㄥ ㄉㄤˋ ㄉㄤˋ","空空的，什麼都沒有，顯得很冷清。"],
+["詫異","ㄔㄚˋ ㄧˋ","覺得很意外、很驚奇。"],
+["開鑼","ㄎㄞ ㄌㄨㄛˊ","敲鑼表示戲要開演了，也比喻活動開始。"],
+["篇幅","ㄆㄧㄢ ㄈㄨˊ","文章的長短。"],
+["重複","ㄔㄨㄥˊ ㄈㄨˋ","同樣的事情再出現或再做一次。"],
+["墊子","ㄉㄧㄢˋ ˙ㄗ","鋪在下面，用來坐、躺或保護的東西。"],
+["傾注","ㄑㄧㄥ ㄓㄨˋ","從上往下倒進去，也指把心力全部投入。"],
+["旋出","ㄒㄩㄢˊ ㄔㄨ","一邊轉動一邊做出來。"],
+["俐落","ㄌㄧˋ ㄌㄨㄛˋ","動作又快又乾淨，不拖拖拉拉。"],
+["陳述","ㄔㄣˊ ㄕㄨˋ","有條理的把事情說出來。"],
+["勾起","ㄍㄡ ㄑㄧˇ","引起、喚起回憶或心情。"],
+["舀回","ㄧㄠˇ ㄏㄨㄟˊ","用勺子把東西盛回去。"],
+["頃刻","ㄑㄧㄥˇ ㄎㄜˋ","非常短的時間，一下子。"],
+["變幻莫測","ㄅㄧㄢˋ ㄏㄨㄢˋ ㄇㄛˋ ㄘㄜˋ","變化很多，沒辦法預料。"],
+["嘖嘖稱奇","ㄗㄜˊ ㄗㄜˊ ㄔㄥ ㄑㄧˊ","不停的讚嘆，覺得很奇妙。"],
+["鉅細靡遺","ㄐㄩˋ ㄒㄧˋ ㄇㄧˇ ㄧˊ","大大小小的事都沒有漏掉。"],
+["記憶猶新","ㄐㄧˋ ㄧˋ ㄧㄡˊ ㄒㄧㄣ","以前的事還記得很清楚，像剛發生一樣。"],
+["亦如俗戲","ㄧˋ ㄖㄨˊ ㄙㄨˊ ㄒㄧˋ",""]
+];
+// 選對的字：[語詞, 要挖空的第幾個字(0起), 干擾字]
+const CHARQ=[
+["詫異",0,"岔姹託"],["開鑼",1,"羅蘿邏"],["篇幅",1,"福副輻"],["篇幅",0,"偏編遍"],["重複",1,"腹富付"],
+["墊子",0,"塾摯熱"],["傾注",0,"頃清輕"],["旋出",0,"璇炫懸"],["俐落",0,"莉琍痢"],["陳述",0,"陣凍棟"],
+["陳述",1,"術速迷"],["勾起",0,"句勻勺"],["舀回",0,"滔蹈稻"],["頃刻",0,"傾項頂"],["變幻莫測",1,"幼換患"],
+["變幻莫測",3,"側則廁"],["嘖嘖稱奇",0,"責債績"],["鉅細靡遺",2,"糜摩磨"],["鉅細靡遺",3,"遣貴潰"],
+["記憶猶新",2,"尤由游"],["記憶猶新",1,"億意臆"],["空蕩蕩",1,"燙湯場"]
+];
+// 例句(AI 自行補充)
+const EX={"空蕩蕩":"放學後，教室裡空蕩蕩的，一個人也沒有。","詫異":"聽到這個消息，大家都露出詫異的表情。","開鑼":"一年一度的運動會即將開鑼，同學們都很期待。",
+"篇幅":"這篇文章的篇幅不長，卻很感人。","重複":"這個動作他重複練習了好多次。","墊子":"小狗最喜歡趴在柔軟的墊子上睡覺。",
+"傾注":"老師把全部的心力都傾注在學生身上。","旋出":"師傅用雙手在轉盤上旋出一個漂亮的陶碗。","俐落":"媽媽切菜的動作十分俐落。",
+"陳述":"他清楚的陳述了事情的經過。","勾起":"這張舊照片勾起了我童年的回憶。","舀回":"他把多盛的湯舀回鍋子裡。",
+"頃刻":"烏雲密布，頃刻間就下起了大雨。","變幻莫測":"山上的天氣變幻莫測，出門要多帶一件外套。","嘖嘖稱奇":"魔術師精采的表演，讓觀眾嘖嘖稱奇。",
+"鉅細靡遺":"他把旅行的經過鉅細靡遺的寫在日記裡。","記憶猶新":"去年畢業旅行的情景，我到現在還記憶猶新。"};
+WORDS.forEach(w=>w[3]=EX[w[0]]||"");
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const find=w=>WORDS.find(x=>x[0]===w);
+
+/* ---------- 朗讀 ---------- */
+let rate=1,voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();
+  voice=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function speak(t){try{speechSynthesis.cancel();setTimeout(()=>{const u=new SpeechSynthesisUtterance(t);
+  u.lang="zh-TW";if(voice)u.voice=voice;u.rate=rate;speechSynthesis.speak(u)},50)}catch(e){}}
+document.querySelectorAll(".speed button").forEach(b=>b.addEventListener("click",()=>{
+  rate=+b.dataset.rate;document.querySelectorAll(".speed button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+
+/* ---------- 田字格＋注音 ---------- */
+function zyHTML(z){
+  if(z[0]==="˙")return `<span class="zy light"><u>˙</u><i>${z.slice(1)}</i></span>`;
+  const t="ˊˇˋ".includes(z.slice(-1))?z.slice(-1):"";
+  return `<span class="zy"><i>${t?z.slice(0,-1):z}</i><u>${t}</u></span>`}
+function wordHTML(w,blank){const zs=w[1].split(" ");
+  return `<span class="word">`+[...w[0]].map((c,i)=>`<span class="cell"><span class="zi${i===blank?" blank":""}">${i===blank?"？":c}</span>${zyHTML(zs[i])}</span>`).join("")+`</span>`}
+
+/* ---------- 語詞卡 ---------- */
+$("#cardList").innerHTML=WORDS.map((w,i)=>`<div class="card${w[0].length>3?" w4":""}">
+  ${wordHTML(w)}${w[2]?`<p class="def">${w[2]}</p>`:""}
+  ${w[3]?`<p class="ex">例句：${w[3].replace(w[0],`<b class="hl">${w[0]}</b>`)}</p>`:""}
+  <div class="row"><button type="button" class="mini" data-say="${w[0]}">🔊 聽發音</button></div></div>`).join("");
+$("#cardList").addEventListener("click",e=>{const c=e.target.closest("[data-say]");if(c)speak(c.dataset.say)});
+
+/* ---------- 分頁 ---------- */
+function tab(n){["cards","quiz","report"].forEach(k=>{$("#"+k).hidden=k!==n;$("#tab-"+k).setAttribute("aria-selected",k===n)});if(n==="quiz"&&!S)menu();if(n==="report")report()}
+$("#tab-cards").onclick=()=>tab("cards");$("#tab-quiz").onclick=()=>tab("quiz");$("#tab-report").onclick=()=>tab("report");
+
+const MODES={zy:["看注音選語詞","讀注音，選出正確的語詞"],def:["看解釋選語詞","讀解釋，選出符合的語詞"],ch:["選對的字","挑出格子裡正確的國字"],wr:["書寫","聽發音、看注音，用手指寫出國字"]};
+/* ---------- 紀錄（本機＋雲端） ---------- */
+const LS="yuci-p29-30-records";let RECS={},db=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+try{(JSON.parse(localStorage.getItem(LS))||[]).forEach(r=>{if(r&&r.id)RECS[r.id]=r})}catch(e){}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(Object.values(RECS)))}catch(e){}}
+function saveRec(r){r.u=Date.now();RECS[r.id]=r;saveLocal();
+  if(db)try{db.collection("records").doc(r.id).set(JSON.parse(JSON.stringify(r))).catch(()=>{})}catch(e){}}
+function delRec(id){delete RECS[id];saveLocal();if(db)try{db.collection("records").doc(id).delete().catch(()=>{})}catch(e){}}
+(async()=>{try{if(!(window.claude&&claude.use))return;db=await claude.use("db");if(!db)return;
+  const snap=await db.collection("records").get(),seen={};
+  snap.docs.forEach(d=>{const r=d.data();if(!r||typeof r.id!=="string"||!/^[a-z0-9]+$/.test(r.id))return;seen[r.id]=1;
+    if(!RECS[r.id]||(Number(r.u)||0)>(Number(RECS[r.id].u)||0))RECS[r.id]=JSON.parse(JSON.stringify(r))});
+  for(const r of Object.values(RECS))if(!seen[r.id])await db.collection("records").doc(r.id).set(JSON.parse(JSON.stringify(r))).catch(()=>{});
+  saveLocal();if(!$("#report").hidden)report()}catch(e){}})();
+function drawStrokes(c,strokes,color){const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.lineWidth=10*c.width/220;x.lineCap=x.lineJoin="round";x.strokeStyle=color;
+  const k=c.width/220;(Array.isArray(strokes)?strokes:[]).forEach(s=>{if(!Array.isArray(s)||s.length<2)return;x.beginPath();x.moveTo(+s[0]*k,+s[1]*k);
+    if(s.length===2)x.lineTo(+s[0]*k+.1,+s[1]*k+.1);for(let i=2;i<s.length;i+=2)x.lineTo(+s[i]*k,+s[i+1]*k);x.stroke()})}
+const inkColor=()=>getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#1d2350";
+
+/* ---------- 成績單 ---------- */
+const rbody=$("#reportBody");
+function fmt(t){const d=new Date(Number(t)||0),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${"日一二三四五六"[d.getDay()]}）${p(d.getHours())}:${p(d.getMinutes())}`}
+function wrStat(r){const it=r.items||[],g=it.filter(i=>i.g===true||i.g===false).length,ok=it.filter(i=>i.g===true).length;
+  return g<it.length?`<span class="tag wait">待批改 ${g} / ${it.length}</span>`:`<span class="tag done">已批改</span> <em>${ok}</em> / ${it.length}`}
+const wrongOf=r=>[...new Set((r.items||[]).filter(i=>r.m==="wr"?i.g===false:i.ok===false).map(i=>i.w).filter(w=>find(w)))];
+// 還沒訂正好的書寫語詞：以每個語詞最後一次批改結果為準
+function pendingFix(){const last={};Object.values(RECS).filter(r=>r.m==="wr"&&Array.isArray(r.items)).sort((a,b)=>(Number(a.t)||0)-(Number(b.t)||0))
+  .forEach(r=>r.items.forEach(i=>{if(i.g===true||i.g===false)last[i.w]=i.g}));return Object.keys(last).filter(w=>last[w]===false&&find(w))}
+function redo(m,words){const set=new Set(words);
+  const qs=m==="wr"?words.map(w=>({m,w:find(w),ans:w})):shuffle(build(m).filter(q=>set.has(q.w[0]))).slice(0,10);
+  if(!qs.length)return;start(m,qs);tab("quiz");window.scrollTo(0,0)}
+function report(){const list=Object.values(RECS).filter(r=>MODES[r.m]&&Array.isArray(r.items)).sort((a,b)=>(Number(b.t)||0)-(Number(a.t)||0));
+  if(!list.length){rbody.innerHTML=`<p class="hint">還沒有紀錄。做完一整回合測驗或書寫，就會記在這裡。</p>`;return}
+  rbody.innerHTML=`<p class="hint">書寫請家長對照正確寫法，按「對」或「要訂正」批改。${db?"紀錄已同步到這個網頁。":"紀錄存在這台裝置上。"}</p>`+list.map(r=>{
+    const wr=r.m==="wr",id=esc(r.id);
+    const head=`<div class="rhead"><strong>${fmt(r.t)}　${MODES[r.m][0]}</strong><span class="rs">${wr?wrStat(r):`<em>${Number(r.score)||0}</em> / ${r.items.length}`}</span></div>`;
+    const rows=r.items.map((it,i)=>{const w=find(it.w);if(!w)return"";
+      if(wr)return `<div class="ritem${Number(it.n)>1?" again":""}"><div class="kid">${[...w[0]].map((_,c)=>`<canvas class="mini-pad" width="160" height="160" data-r="${id}" data-i="${i}" data-c="${c}" aria-label="孩子寫的字"></canvas>`).join("")}</div>
+        <div class="ans">${wordHTML(w)}</div>${Number(it.n)>1?`<span class="tag try">第 ${Number(it.n)} 次</span>`:""}<div class="row"><button type="button" class="mini g${it.g===true?" on ok":""}" data-g="1" data-r="${id}" data-i="${i}">○ 對</button><button type="button" class="mini g${it.g===false?" on no":""}" data-g="0" data-r="${id}" data-i="${i}">✗ 要訂正</button></div></div>`;
+      return it.ok?"":`<div class="ritem"><span class="tag wait">答錯</span><div class="ans">${wordHTML(w)}</div>${it.pick?`<span class="pick">選了「${esc(it.pick)}」</span>`:""}</div>`}).join("");
+    return `<div class="rec">${head}${rows||(wr?"":`<p class="def">全部答對。</p>`)}<div class="row">${wrongOf(r).length?`<button type="button" class="btn" data-redo="${id}">✏️ 重練${wr?"要訂正":"答錯"}的 ${wrongOf(r).length} 個語詞</button>`:""}<button type="button" class="mini del" data-del="${id}">刪除這筆</button></div></div>`}).join("");
+  const ink=inkColor(),red=getComputedStyle(document.documentElement).getPropertyValue("--mark").trim()||"#cf2259";rbody.querySelectorAll(".mini-pad").forEach(c=>{const r=RECS[c.dataset.r],it=r&&r.items[c.dataset.i];if(it&&Array.isArray(it.s))drawStrokes(c,it.s[c.dataset.c],Number(it.n)>1?red:ink)})}
+rbody.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.g!==undefined){const r=RECS[b.dataset.r];if(!r)return;const it=r.items[b.dataset.i],v=b.dataset.g==="1";it.g=it.g===v?null:v;saveRec(r);report()}
+  else if(b.dataset.redo){const r=RECS[b.dataset.redo];if(r)redo(r.m,wrongOf(r))}
+  else if(b.dataset.del){if(b.dataset.sure){delRec(b.dataset.del);report()}else{b.dataset.sure="1";b.textContent="再按一次確定刪除"}}});
+
+/* ---------- 測驗 ---------- */
+let S=null,PADS=[];const body=$("#quizBody");
+function menu(){S=null;const fix=pendingFix();body.innerHTML=(fix.length?`<button type="button" class="btn fix" data-act="fix">✏️ 訂正練習：有 ${fix.length} 個語詞要重寫</button>`:"")+`<p class="hint">選一種題型，每回合 10 題。做完一整回合會記到「成績單」。</p><div class="modes">`+
+  Object.entries(MODES).map(([k,v])=>`<button type="button" data-m="${k}"><strong>${v[0]}</strong><small>${v[1]}</small></button>`).join("")+`</div>`}
+function others(w,n){const same=WORDS.filter(x=>x[0]!==w[0]&&x[0].length===w[0].length);
+  const pool=same.length>=n?same:WORDS.filter(x=>x[0]!==w[0]);return shuffle(pool).slice(0,n).map(x=>x[0])}
+function build(m){
+  if(m==="zy")return WORDS.filter(w=>w[0].length!==3).map(w=>({m,w,ans:w[0],opts:shuffle([w[0],...others(w,3)])}));
+  if(m==="def")return WORDS.filter(w=>w[2]).map(w=>({m,w,ans:w[0],opts:shuffle([w[0],...others(w,3)])}));
+  if(m==="wr")return WORDS.map(w=>({m,w,ans:w[0]}));
+  return CHARQ.map(([t,i,d])=>({m,w:find(t),bi:i,ans:[...t][i],opts:shuffle([[...t][i],...d])}))}
+function start(m,qs){S={m,qs:qs||shuffle(build(m)).slice(0,10),i:0,score:0,miss:[],log:[],saved:false};show()}
+const blankEx=w=>w[3]?`<p class="ex">例句：${w[3].replace(w[0],"＿".repeat(w[0].length))}</p>`:"";
+const fullEx=w=>w[3]?`<p class="ex">例句：${w[3].replace(w[0],`<b class="hl">${w[0]}</b>`)}</p>`:"";
+const homeBtn=`<button type="button" class="mini home" data-act="menu">← 回測驗首頁</button>`;
+function show(){const q=S.qs[S.i],zs=q.w[1].split(" "),wr=q.m==="wr";let p,area;
+  const say=`<button type="button" class="mini" data-act="say">🔊 ${q.m==="def"?"聽題目":"聽發音"}</button>`;
+  if(q.m==="zy")p=`<p class="ask">這是哪一個語詞？</p><p class="prompt">${zs.map(z=>`<span>${z}</span>`).join("")}${say}</p>`;
+  else if(q.m==="def")p=`<p class="ask">哪一個語詞是這個意思？</p><p class="prompt txt">${q.w[2]}${say}</p>`;
+  else if(q.m==="ch")p=`<p class="ask">「？」的格子要填哪一個字？</p><p class="prompt">${wordHTML(q.w,q.bi)}${say}</p>`;
+  else p=`<p class="ask">聽發音、看注音，用手指把語詞寫在格子裡。</p><p class="prompt">${say}</p>`;
+  if(wr)area=`<div class="pads">${zs.map(z=>`<span class="cell"><canvas class="pad" width="220" height="220" aria-label="書寫格"></canvas>${zyHTML(z)}</span>`).join("")}</div>
+   <div class="row" id="wrBtns">${prevBtn()}<button type="button" class="btn ghost" data-act="undo">↩ 少一筆</button><button type="button" class="btn ghost" data-act="clear">清除重寫</button><button type="button" class="btn" data-act="check">寫好了</button></div>`;
+  else area=`<div class="opts">${q.opts.map(o=>`<button type="button" data-o="${o}">${o}</button>`).join("")}</div>`;
+  body.innerHTML=`<div class="row nav">${homeBtn}</div><div class="q${wr?" writing":""}"><div class="bar"><span>${MODES[q.m][0]}</span><span>第 ${S.i+1} / ${S.qs.length} 題${wr?"":"　答對 "+S.score}</span></div>${p}${blankEx(q.w)}${area}<div id="fb"></div></div>`;
+  if(wr)initPads()}
+function initPads(){const ink=inkColor();PADS=[];
+  body.querySelectorAll(".pad").forEach(c=>{const P={c,strokes:[],cur:null,id:null};PADS.push(P);
+    const pt=(cx,cy)=>{const r=c.getBoundingClientRect();return[Math.round((cx-r.left)*220/r.width),Math.round((cy-r.top)*220/r.height)]};
+    const down=(cx,cy)=>{const[a,b]=pt(cx,cy);P.cur=[a,b];P.strokes.push(P.cur);P.last=c;LASTPAD=P;drawStrokes(c,P.strokes,ink)};
+    const move=(cx,cy)=>{if(!P.cur)return;const[a,b]=pt(cx,cy),n=P.cur.length;if(Math.abs(a-P.cur[n-2])+Math.abs(b-P.cur[n-1])<3)return;
+      const x=c.getContext("2d");x.beginPath();x.moveTo(P.cur[n-2],P.cur[n-1]);x.lineTo(a,b);x.stroke();P.cur.push(a,b)};
+    const up=()=>{P.cur=null;P.id=null};
+    const tfind=e=>[...e.changedTouches].find(t=>t.identifier===P.id);
+    c.addEventListener("touchstart",e=>{e.preventDefault();if(P.id!==null)return;const t=e.changedTouches[0];P.id=t.identifier;down(t.clientX,t.clientY)},{passive:false});
+    c.addEventListener("touchmove",e=>{e.preventDefault();const t=tfind(e);if(t)move(t.clientX,t.clientY)},{passive:false});
+    ["touchend","touchcancel"].forEach(n=>c.addEventListener(n,e=>{e.preventDefault();if(tfind(e))up()},{passive:false}));
+    c.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}down(e.clientX,e.clientY)});
+    c.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;move(e.clientX,e.clientY)});
+    ["pointerup","pointercancel"].forEach(n=>c.addEventListener(n,e=>{if(e.pointerType!=="touch")up()}));
+    ["contextmenu","selectstart","dragstart"].forEach(n=>c.addEventListener(n,e=>e.preventDefault()))})}
+let LASTPAD=null;
+// 寫字時不讓整頁跟著捲動
+document.addEventListener("touchmove",e=>{if(PADS.some(P=>P.cur))e.preventDefault()},{passive:false});
+const prevBtn=()=>S.m==="wr"&&S.i>0?`<button type="button" class="btn ghost" data-act="prev">↑ 回上一題</button>`:"";
+const nextBtn=()=>`<button type="button" class="btn" data-act="next">${S.i+1<S.qs.length?"下一題":(S.m==="wr"?"完成":"看成績")}</button>`;
+function feedback(q,verdict,cls,extra){
+  $("#fb").innerHTML=`<div class="fb"><span class="verdict ${cls}">${verdict}</span>${wordHTML(q.w)}
+   ${q.w[2]?`<p class="def">${q.w[2]}</p>`:""}${fullEx(q.w)}
+   <div class="row"><button type="button" class="btn ghost" data-act="replay">🔊 重播</button>${extra||""}${nextBtn()}</div></div>`;
+  speak(q.w[0])}
+function answer(btn){const q=S.qs[S.i],ok=btn.dataset.o===q.ans;
+  body.querySelectorAll(".opts button").forEach(b=>{b.disabled=true;if(b.dataset.o===q.ans)b.classList.add("right");else if(b===btn)b.classList.add("wrong")});
+  if(ok)S.score++;else S.miss.push(q);S.log.push({w:q.w[0],ok,pick:btn.dataset.o});
+  feedback(q,ok?"答對了！":"再記一次，正確答案是：",ok?"ok":"no")}
+function check(){const q=S.qs[S.i];const n=S.log.filter(x=>x.w===q.w[0]).length+1;S.log.push({w:q.w[0],s:PADS.map(P=>P.strokes),g:null,n});
+  PADS.forEach(P=>P.c.classList.add("done"));PADS=PADS.map(P=>({...P,cur:null}));$("#wrBtns").remove();
+  feedback(q,`第 ${n} 次記下來了。對對看，正確的寫法是：`,"ok",`${prevBtn()}<button type="button" class="btn ghost" data-act="rewrite">✏️ 寫錯了，重寫一次</button>`)}
+function end(){const n=S.qs.length,wr=S.m==="wr";
+  if(!S.saved){S.saved=true;saveRec({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),m:S.m,score:S.score,items:S.log})}
+  PADS=[];
+  if(wr){body.innerHTML=`${homeBtn}<div class="q"><p class="ask">書寫　本回合完成</p><p class="def">${n} 個語詞、共 ${S.log.length} 次書寫都記下來了，請爸爸媽媽到「成績單」批改。</p>
+   <div class="row" style="margin-top:14px"><button type="button" class="btn" data-act="report">看成績單</button><button type="button" class="btn ghost" data-act="again">再寫一回合</button></div></div>`;return}
+  body.innerHTML=`${homeBtn}<div class="q"><p class="ask">${MODES[S.m][0]}　本回合成績（已記到成績單）</p><p class="score"><em>${S.score}</em> / ${n}</p>
+   ${S.miss.length?`<p class="ask">要再練的語詞，點一下可以聽：</p><div class="miss">${[...new Set(S.miss.map(q=>q.w))].map(w=>`<button type="button" class="card" data-say="${w[0]}">${wordHTML(w)}</button>`).join("")}</div>`:`<p class="def">全部答對，太棒了！</p>`}
+   <div class="row">${S.miss.length?`<button type="button" class="btn" data-act="retry">只練答錯的題目</button>`:""}
+   <button type="button" class="btn ghost" data-act="again">再練一回合</button></div></div>`}
+body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.m)return start(b.dataset.m);
+  if(b.dataset.o!==undefined)return answer(b);
+  if(b.dataset.say)return speak(b.dataset.say);
+  const a=b.dataset.act,q=S&&S.qs[S.i],ink=inkColor();
+  if(a==="say")speak(q.m==="def"?q.w[2]:q.w[0]);
+  else if(a==="replay")speak(q.w[0]);
+  else if(a==="clear")PADS.forEach(P=>{P.strokes.length=0;drawStrokes(P.c,P.strokes,ink)});
+  else if(a==="undo"){const P=LASTPAD&&LASTPAD.strokes.length?LASTPAD:PADS.slice().reverse().find(p=>p.strokes.length);if(P){P.strokes.pop();drawStrokes(P.c,P.strokes,ink)}}
+  else if(a==="check")check();
+  else if(a==="rewrite")show();
+  else if(a==="prev"){if(S.i>0){S.i--;show()}}
+  else if(a==="next"){S.i++;S.i<S.qs.length?show():end()}
+  else if(a==="retry")start(S.m,shuffle(S.miss.map(q=>({...q,opts:q.opts&&shuffle(q.opts)}))));
+  else if(a==="again")start(S.m);
+  else if(a==="report")tab("report");
+  else if(a==="fix")redo("wr",pendingFix());
+  else if(a==="menu"){try{speechSynthesis.cancel()}catch(_){}PADS=[];menu()}});
+</script>
+</body>
+</html>
