@@ -23,8 +23,9 @@
         .speed-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
         .mode-card { width: 100%; padding: 18px; margin: 8px 0; border-radius: 10px; border: none; background: var(--primary); color: white; font-size: 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
         .q-box { background: #f1f3f4; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
-        .def-text { color: var(--primary); font-weight: bold; margin-bottom: 10px; font-size: 21px; line-height: 1.5; }
-        .def-ch { color: #b06000; font-weight: bold; margin-left: 6px; white-space: nowrap; }
+        .def-text { color: #202124; font-weight: normal; margin-bottom: 10px; font-size: 21px; line-height: 1.5; }
+        .def-ch { color: #202124; font-weight: bold; margin-left: 10px; }
+        .ex { background: #fff3b0; padding: 2px 4px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
         .sent-text { font-size: 19px; font-style: italic; border-left: 4px solid #dadce0; padding-left: 10px; line-height: 1.5; color: #3c4043; background: #fff; padding: 10px; border-radius: 4px; }
         .opt-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
         .btn-opt { flex: 1; min-height: 46px; text-align: left; padding: 12px; border: 1px solid #dadce0; border-radius: 8px; background: white; font-size: 19px; cursor: pointer; }
@@ -280,9 +281,9 @@ function render() {
     currentQ = quizSet[curIdx];
     // Part A：定義後面接單字表的中文意思
     const defEl = document.getElementById('q-def');
-    if (mode === 'A') defEl.innerHTML = `${currentQ.def}<span class="def-ch">（${currentQ.ch}）</span>`;
+    if (mode === 'A') defEl.innerHTML = `${currentQ.def}<span class="def-ch">${currentQ.ch}</span>`;
     else defEl.innerText = currentQ.def;
-    document.getElementById('q-sent').innerHTML = `Example: ${currentQ.sent}`;
+    document.getElementById('q-sent').innerHTML = `Example: <span class="ex">${currentQ.sent}</span>`;
     const fb = document.getElementById('feedback');
     if(userHistory[curIdx]) showFeedback(userHistory[curIdx].ok, userHistory[curIdx].val);
     else fb.style.display = 'none';
@@ -324,7 +325,7 @@ function showFeedback(isR, v) {
     const fb = document.getElementById('feedback'); fb.style.display = 'block';
     fb.className = `feedback ${isR ? 'f-correct' : 'f-wrong'}`;
     const fullSent = filledSent(currentQ);
-    document.getElementById('q-sent').innerHTML = `Example: ${fullSent}`;
+    document.getElementById('q-sent').innerHTML = `Example: <span class="ex">${fullSent}</span>`;
     fb.innerHTML = `
         <div style="font-weight:bold; border-bottom:1px solid rgba(0,0,0,0.1); padding-bottom:5px; margin-bottom:5px;">${isR ? '✓ Correct!' : '✗ Incorrect. Answer: ' + currentQ.word}</div>
         <div>
