@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>國一（上）U5 vocabulary</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         :root { --primary: #1a73e8; --secondary: #5f6368; --success: #188038; --error: #d93025; --bg: #f8f9fa; }
         body { font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; background: var(--bg); margin: 0; padding: 10px; color: #202124; -webkit-tap-highlight-color: transparent; }
@@ -73,7 +72,7 @@
         @media (max-width: 520px) {
             body { padding: 6px; }
             .container { padding: 14px 12px; }
-            .header h2 { margin-top: 26px; font-size: 20px; }
+            .header h2 { font-size: 20px; }
             .mode-card { font-size: 18px; padding: 16px 14px; }
             .speed-bar { gap: 6px; padding: 8px 10px; }
         }
@@ -88,11 +87,6 @@
 <body>
 
 <div class="container" id="app-content">
-    <div class="save-tools">
-        <button class="btn-s" onclick="exportImg()">📷 圖片</button>
-        <button class="btn-s" onclick="exportPDF()">📄 PDF</button>
-    </div>
-
     <div class="header">
         <h2 id="title-main">國一（上）U5 vocabulary</h2>
         <div style="font-size: 14px; color: #5f6368; font-weight: bold;">No.1–12 (12 Words)</div>
@@ -151,7 +145,9 @@
     <div id="result" class="hidden">
         <h4 id="report-title">Quiz Report</h4>
         <div id="report-body"></div>
-        <button class="mode-card" style="margin-top:20px;" onclick="location.reload()">回首頁 Restart</button>
+        <button class="mode-card" id="share-btn" data-noshot="1" style="margin-top:20px; background:#06c755;" onclick="shareReport()">📤 存到相簿／分享到 LINE <span>›</span></button>
+        <div id="share-msg" data-noshot="1" style="font-size:15px; color:#5f6368; line-height:1.6;"></div>
+        <button class="mode-card" data-noshot="1" style="margin-top:10px;" onclick="location.reload()">回首頁 Restart</button>
     </div>
 </div>
 
@@ -418,20 +414,41 @@ function finish() {
     document.getElementById('result').classList.remove('hidden');
     document.getElementById('report-title').innerText = `Quiz Report｜${recTitle(rec)}`;
     document.getElementById('report-body').innerHTML = recItems(rec);
+    shotName = `國一上U5_1-12_${rec.part.replace(' ', '')}_${rec.time.slice(5).replace(/[\/: ]/g, '')}.png`;
+    shotBlob = null; prepareShot();
 }
 
-async function exportImg() {
-    const canvas = await html2canvas(document.getElementById('app-content'));
+// ---- 交卷後：成績單轉成圖片，存到相簿或分享到 LINE ----
+let shotBlob = null, shotName = 'report.png', shotJob = null;
+function prepareShot() {
+    if (shotJob) return shotJob;
+    shotJob = html2canvas(document.getElementById('app-content'), {
+        scale: 2, backgroundColor: '#ffffff',
+        ignoreElements: el => el.dataset && el.dataset.noshot === '1'
+    }).then(canvas => new Promise(res => canvas.toBlob(res, 'image/png')))
+      .then(blob => { shotBlob = blob; shotJob = null; return blob; })
+      .catch(() => { shotJob = null; return null; });
+    return shotJob;
+}
+async function shareReport() {
+    const msg = document.getElementById('share-msg');
+    msg.innerText = '圖片製作中…';
+    const blob = shotBlob || await prepareShot();
+    if (!blob) { msg.innerText = '圖片製作失敗，請再按一次。'; return; }
+    const file = new File([blob], shotName, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+            await navigator.share({ files: [file], title: document.getElementById('report-title').innerText });
+            msg.innerText = '';
+        } catch (e) {
+            msg.innerText = e && e.name === 'AbortError' ? '' : '請再按一次按鈕，就會跳出分享選單。';
+        }
+        return;
+    }
+    // 不支援分享選單的裝置：改成下載圖片
     const link = document.createElement('a');
-    link.download = `國一上U5_1-12_1207.png`;
-    link.href = canvas.toDataURL(); link.click();
-}
-
-async function exportPDF() {
-    const { jsPDF } = window.jspdf; const doc = new jsPDF();
-    const canvas = await html2canvas(document.getElementById('app-content'));
-    doc.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, 190, 0);
-    doc.save(`國一上U5_1-12_1207.pdf`);
+    link.download = shotName; link.href = URL.createObjectURL(blob); link.click();
+    msg.innerText = '已下載成績單圖片。';
 }
 
 renderHistory();
