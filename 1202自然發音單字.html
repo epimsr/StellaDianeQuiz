@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12/2 自然發音單字</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:#f1f5f9;color:#1e293b;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.5rem;text-align:center;margin:8px 0 16px}
+.speed-bar{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:999px;box-shadow:0 3px 14px rgba(0,0,0,.10);padding:10px 22px;max-width:480px;margin:0 auto 18px;flex-wrap:wrap}
+.speed-label{font-size:.9rem;font-weight:800;color:#475569;white-space:nowrap}
+.speed-btn,.tab,.range-btn{font-size:.95rem;font-weight:800;border:2px solid #e2e8f0;border-radius:999px;padding:6px 16px;min-height:42px;background:#f8fafc;color:#64748b;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
+.speed-btn.active,.range-btn.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tab{border-radius:14px;font-size:1.05rem;min-height:52px;background:#fff}
+.tab.active{background:#0f766e;color:#fff;border-color:#0f766e}
+.ranges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.card{background:#fff;border-radius:20px;box-shadow:0 4px 18px rgba(0,0,0,.08);padding:24px}
+.progress{display:flex;justify-content:space-between;font-weight:800;color:#64748b;font-size:.95rem;margin-bottom:8px}
+.bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;background:#0f766e;transition:width .3s}
+.center{text-align:center}
+.big-play{font-size:1.3rem;font-weight:800;border:none;border-radius:999px;background:#2563eb;color:#fff;padding:14px 34px;min-height:60px;cursor:pointer;font-family:inherit}
+.big-play:active{transform:scale(.97)}
+.q-row{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.q-zh{font-size:1.6rem;font-weight:900;color:#0f766e}
+.hint{color:#64748b;font-weight:700;margin:12px 0}
+.word-show{font-size:2.4rem;font-weight:900;letter-spacing:.02em;margin:4px 0 10px;word-break:break-word}
+.spell-row{display:flex;gap:10px;margin-top:18px}
+.spell-row input{flex:1;min-width:0;font-size:1.5rem;font-weight:700;padding:10px 14px;min-height:54px;border:3px solid #cbd5e1;border-radius:14px;text-align:center;font-family:inherit;letter-spacing:.06em}
+.spell-row input:focus{outline:none;border-color:#2563eb}
+.btn{font-size:1.05rem;font-weight:800;border:none;border-radius:14px;padding:10px 22px;min-height:48px;cursor:pointer;font-family:inherit;background:#0f766e;color:#fff}
+.btn.ghost{background:#e2e8f0;color:#334155}
+.btn.blue{background:#2563eb}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.opt{font-size:1.15rem;font-weight:800;min-height:60px;border:3px solid #cbd5e1;border-radius:14px;background:#f8fafc;color:#1e293b;cursor:pointer;padding:10px;font-family:inherit}
+.opt.right{background:#dcfce7;border-color:#16a34a;color:#166534}
+.opt.wrong{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.opt:disabled{cursor:default}
+.fb{margin-top:20px;border-radius:16px;padding:18px;border:2px solid}
+.fb.ok{background:#f0fdf4;border-color:#86efac}
+.fb.no{background:#fef2f2;border-color:#fca5a5}
+.fb h3{margin:0 0 8px;font-size:1.2rem}
+.ans{font-size:1.7rem;font-weight:900}
+.zh{font-size:1.1rem;font-weight:700;color:#475569}
+.sent{font-size:1.35rem;font-weight:700;margin:12px 0 2px}
+.red{color:#dc2626;font-weight:900}
+.scene{font-size:3rem;line-height:1.15;text-align:center;background:#eff6ff;border-radius:14px;padding:12px;margin:12px 0 4px}
+.scene svg{vertical-align:middle;max-width:60%;height:auto}
+.mat-btn{display:block;width:100%;font-size:1.05rem;font-weight:800;min-height:52px;border:2px solid #f59e0b;border-radius:14px;background:#fffbeb;color:#92400e;cursor:pointer;font-family:inherit;margin-bottom:12px}
+.all-title{margin:28px 0 4px;font-weight:900;font-size:1.15rem;text-align:left}
+.all-list{list-style:none;padding:0;margin:0;text-align:left}
+.all-list li{padding:12px 0;border-bottom:1px solid #e2e8f0}
+.all-list .w{font-size:1.25rem;font-weight:900}
+.all-list .s{font-size:1.1rem;font-weight:700;margin-top:6px}
+.all-list .sent-btn{padding:4px 12px;min-height:42px}
+.sent-zh{color:#64748b}
+.phrase{display:inline-block;margin-top:8px;background:#fef9c3;border-radius:8px;padding:2px 10px;font-weight:700;color:#854d0e}
+.fb-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.sent-btn{font-size:1rem;font-weight:800;min-height:44px;border:2px solid #93c5fd;border-radius:999px;background:#eff6ff;color:#1d4ed8;padding:6px 16px;cursor:pointer;font-family:inherit}
+.sent-btn.playing{background:#2563eb;color:#fff}
+.next-row{margin-top:16px;text-align:right}
+.score{font-size:3rem;font-weight:900;color:#0f766e}
+.wrong-list{list-style:none;padding:0;margin:14px 0;text-align:left}
+.wrong-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e2e8f0;font-weight:700}
+.wrong-list b{font-size:1.15rem;color:#dc2626}
+.end-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+@media(max-width:768px){.wrap{padding:16px 14px 50px}.word-show{font-size:2.1rem}}
+@media(max-width:520px){
+  h1{font-size:1.25rem}.card{padding:18px 14px}
+  .opts{grid-template-columns:1fr}
+  .spell-row{flex-direction:column}
+  .speed-bar{padding:8px 12px;gap:6px}
+  .sent{font-size:1.2rem}.next-row .btn{width:100%}
+}
+@media(max-width:360px){.speed-btn,.range-btn{padding:6px 10px;font-size:.85rem}.tab{font-size:.95rem}.word-show{font-size:1.8rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html" style="display:inline-block;font-weight:800;color:#fff;background:#2563eb;border-radius:999px;padding:0 18px;text-decoration:none;min-height:44px;line-height:44px;margin-bottom:8px">🏠 回到帥帥家學習網首頁</a>
+  <h1>12/2 本週英文單字練習</h1>
+
+  <div class="speed-bar">
+    <span class="speed-label">🔊 語速：</span>
+    <button class="speed-btn" onclick="setSpeed(0.25)" data-rate="0.25">慢 🐢</button>
+    <button class="speed-btn active" onclick="setSpeed(0.75)" data-rate="0.75">正常 🚶</button>
+    <button class="speed-btn" onclick="setSpeed(1.25)" data-rate="1.25">快 🐇</button>
+  </div>
+
+  <button class="mat-btn" onclick="showMaterial()">📖 本次教材內容</button>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="spell" onclick="setMode('spell')">✏️ 聽音拼字</button>
+    <button class="tab" data-mode="mean" onclick="setMode('mean')">🔤 中文意思選擇</button>
+  </div>
+  <div class="ranges">
+    <button class="range-btn active" data-range="all" onclick="setRange('all')">全部 30 字</button>
+    <button class="range-btn" data-range="1" onclick="setRange('1')">第一階段 1–10</button>
+    <button class="range-btn" data-range="2" onclick="setRange('2')">第二階段 1–10</button>
+    <button class="range-btn" data-range="3" onclick="setRange('3')">第三階段 1–10</button>
+  </div>
+
+  <div class="card" id="stage"></div>
+</div>
+
+<script>
+const WORDS = [
+ {g:'1',w:'blue',zh:'藍色（的）',full:'The sky is blue.',sz:'天空是藍色的。'},
+ {g:'1',w:'clean',zh:'打掃、乾淨的',full:'I clean my room every Sunday.',sz:'我每個星期天打掃房間。',p:'clean my room 打掃房間'},
+ {g:'1',w:'fly',zh:'飛、蒼蠅',full:'Birds can fly in the sky.',sz:'鳥會在天空中飛。',p:'in the sky 在天空中'},
+ {g:'1',w:'play',zh:'玩、打球、彈奏',full:'I play basketball after school.',sz:'我放學後打籃球。',p:'play basketball 打籃球'},
+ {g:'1',w:'glue',zh:'黏、膠水',full:'I need some glue.',sz:'我需要一些膠水。'},
+ {g:'1',w:'oil',zh:'油',full:'Mom cooks with oil.',sz:'媽媽用油煮菜。'},
+ {g:'1',w:'boy',zh:'男孩',full:'The boy is my brother.',sz:'那個男孩是我的兄弟。'},
+ {g:'1',w:'lamp',zh:'檯燈、路燈',full:'Turn on the lamp, please.',sz:'請打開檯燈。',p:'turn on 打開（電器）'},
+ {g:'1',w:'eve',zh:'前夕',full:'We have a party on Christmas Eve.',sz:'我們在聖誕夜開派對。',p:'Christmas Eve 聖誕夜'},
+ {g:'1',w:'print',zh:'列印',full:'Please print this page.',sz:'請列印這一頁。'},
+ {g:'2',w:'drink',zh:'喝、飲料',full:'I drink milk every morning.',sz:'我每天早上喝牛奶。',p:'drink milk 喝牛奶'},
+ {g:'2',w:'green',zh:'綠色（的）',full:'The frog is green.',sz:'青蛙是綠色的。'},
+ {g:'2',w:'free',zh:'有空的、免費的',full:'Are you free today?',sz:'你今天有空嗎？'},
+ {g:'2',w:'bread',zh:'麵包',full:'I eat bread for breakfast.',sz:'我早餐吃麵包。',p:'for breakfast 當早餐'},
+ {g:'2',w:'tree',zh:'樹',full:'The bird is in the tree.',sz:'鳥在樹上。',p:'in the tree 在樹上'},
+ {g:'2',w:'cry',zh:'哭、大叫',full:'Don\'t cry.',sz:'別哭。'},
+ {g:'2',w:'Chris',zh:'男子名',full:'Chris is my friend.',sz:'Chris 是我的朋友。'},
+ {g:'2',w:'spy',zh:'間諜',full:'The spy has a secret.',sz:'間諜有一個祕密。'},
+ {g:'2',w:'study',zh:'學習、研究',full:'I study English every day.',sz:'我每天學英文。',p:'study English 學英文'},
+ {g:'2',w:'snow',zh:'雪、下雪',full:'We play in the snow.',sz:'我們在雪中玩。',p:'in the snow 在雪中'},
+ {g:'3',w:'small',zh:'小的',full:'The mouse is small.',sz:'老鼠很小。'},
+ {g:'3',w:'sweet',zh:'甜的',full:'The cake is sweet.',sz:'蛋糕很甜。'},
+ {g:'3',w:'tall',zh:'高的',full:'The giraffe is tall.',sz:'長頸鹿很高。'},
+ {g:'3',w:'like',zh:'喜歡、像',full:'I like ice cream.',sz:'我喜歡冰淇淋。'},
+ {g:'3',w:'sign',zh:'簽名、招牌',full:'Look at the sign.',sz:'看那個招牌。',p:'look at 看'},
+ {g:'3',w:'hold',zh:'抱著、握著、舉著',full:'Hold my hand, please.',sz:'請牽著我的手。',p:'hold my hand 牽我的手'},
+ {g:'3',w:'harmful',zh:'有害的',full:'Smoking is harmful.',sz:'吸菸是有害的。'},
+ {g:'3',w:'glacier',zh:'冰河',full:'The glacier is very cold.',sz:'冰河非常冷。'},
+ {g:'3',w:'scare',zh:'使…害怕',full:'Spiders scare me.',sz:'蜘蛛讓我害怕。'},
+ {g:'3',w:'pants',zh:'長褲',full:'I wear long pants in winter.',sz:'我冬天穿長褲。',p:'wear pants 穿褲子'}
+];
+
+const PICS = {
+  'blue':'☁️💙🌊',
+  'clean':'🧒🧹✨',
+  'fly':'🐦☁️',
+  'play':'🧒🏀',
+  'glue':'🧴📄✂️',
+  'oil':'👩‍🍳🍳💧',
+  'boy':'👦',
+  'lamp':'💡🛋️',
+  'eve':'🎄🎉🌙',
+  'print':'🖨️📄',
+  'drink':'🧒🥛',
+  'green':'🐸💚',
+  'free':'🙋📅',
+  'bread':'🍞😋',
+  'tree':'🐦🌳',
+  'cry':'👶😭',
+  'Chris':'👦👋',
+  'spy':'🕵️🤫',
+  'study':'🧒📚',
+  'snow':'⛄❄️',
+  'small':'🐭',
+  'sweet':'🍰😋',
+  'tall':'🦒',
+  'like':'🧒❤️🍦',
+  'sign':'👀🛑',
+  'hold':'🤝',
+  'harmful':'🚭⚠️',
+  'glacier':'🏔️🧊',
+  'scare':'🕷️😱',
+  'pants':'👖❄️'
+};
+
+/* ---------- 發音 ---------- */
+let _voices = [], currentRate = 0.75;
+function loadVoices(){ try{ _voices = window.speechSynthesis.getVoices(); }catch(e){} }
+loadVoices();
+if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = loadVoices;
+function getBestVoice(){
+  const pref = [
+    v => v.name === 'Google US English',
+    v => v.name.includes('Samantha'),
+    v => v.lang === 'en-US' && v.localService,
+    v => v.lang === 'en-US',
+    v => v.lang.startsWith('en')
+  ];
+  for (const fn of pref){ const f = _voices.find(fn); if (f) return f; }
+  return null;
+}
+function speak(text){
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = currentRate; u.pitch = 1; u.volume = 1;
+  const v = getBestVoice(); if (v) u.voice = v;
+  setTimeout(() => window.speechSynthesis.speak(u), 50);
+}
+function speakFullAnswer(text){ speak(text); }
+function playSent(btn, s){
+  speak(s); btn.classList.add('playing');
+  setTimeout(() => btn.classList.remove('playing'), Math.max(1200, s.split(' ').length * 420));
+}
+function setSpeed(r){
+  currentRate = r;
+  document.querySelectorAll('.speed-btn').forEach(b =>
+    b.classList.toggle('active', Math.abs(parseFloat(b.dataset.rate) - r) < 0.001));
+}
+
+/* ---------- 工具 ---------- */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeAttr(s){ return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function hl(it){
+  const re = new RegExp('\\b(' + it.w + ')\\b', 'i');
+  return esc(it.full).replace(re, '<span class="red">$1</span>');
+}
+
+/* ---------- 狀態 ---------- */
+let mode = 'spell', range = 'all', pool = [], idx = 0, score = 0, wrong = [], answered = false;
+const stage = document.getElementById('stage');
+
+function setMode(m){
+  mode = m;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  start();
+}
+function setRange(r){
+  range = r;
+  document.querySelectorAll('.range-btn').forEach(b => b.classList.toggle('active', b.dataset.range === r));
+  start();
+}
+function start(list){
+  pool = shuffle(list || WORDS.filter(x => range === 'all' || x.g === range));
+  idx = 0; score = 0; wrong = [];
+  render(false);
+}
+function head(){
+  return '<div class="progress"><span>第 ' + (idx+1) + ' / ' + pool.length + ' 題</span><span>答對 ' + score + '</span></div>' +
+         '<div class="bar"><i style="width:' + (idx/pool.length*100) + '%"></i></div>';
+}
+function render(auto){
+  answered = false;
+  if (idx >= pool.length) return renderEnd();
+  const it = pool[idx];
+  if (mode === 'spell') renderSpell(it, auto); else renderMean(it, auto);
+}
+
+/* ---------- 一、聽音拼字 ---------- */
+function renderSpell(it, auto){
+  stage.innerHTML = head() +
+    '<div class="center">' +
+      '<div class="q-row"><button class="big-play" onclick="speak(\'' + escapeAttr(it.w) + '\')">🔊 聽單字</button>' +
+      '<span class="q-zh">' + esc(it.zh) + '</span></div>' +
+    '</div>' +
+    '<div class="spell-row">' +
+      '<input id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="在這裡輸入">' +
+      '<button class="btn" id="chk" onclick="checkSpell()">檢查</button>' +
+    '</div><div id="fb"></div>';
+  const inp = document.getElementById('inp');
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { answered ? next() : checkSpell(); } });
+  inp.focus();
+  if (auto) speak(it.w);
+}
+function checkSpell(){
+  if (answered) return;
+  const it = pool[idx], inp = document.getElementById('inp');
+  const v = inp.value.trim().toLowerCase();
+  if (!v) { inp.focus(); return; }
+  answered = true;
+  const ok = v === it.w.toLowerCase() || (it.alt || []).includes(v);
+  inp.disabled = true; document.getElementById('chk').disabled = true;
+  inp.style.borderColor = ok ? '#16a34a' : '#dc2626';
+  finish(ok, it, ok ? '' : '你寫的是：' + esc(inp.value.trim()));
+}
+
+/* ---------- 二、中文意思選擇 ---------- */
+function renderMean(it, auto){
+  const others = shuffle(WORDS.filter(x => x.zh !== it.zh)).slice(0, 3).map(x => x.zh);
+  const opts = shuffle([it.zh].concat(others));
+  stage.innerHTML = head() +
+    '<div class="center">' +
+      '<div class="word-show">' + esc(it.label || it.w) + '</div>' +
+      '<button class="sent-btn" onclick="speak(\'' + escapeAttr(it.w) + '\')">🔊 聽發音</button>' +
+      '<div class="hint">這個單字的中文意思是？</div>' +
+    '</div>' +
+    '<div class="opts">' + opts.map(o =>
+      '<button class="opt" data-zh="' + esc(o).replace(/"/g,'&quot;') + '" onclick="pick(this)">' + esc(o) + '</button>').join('') +
+    '</div><div id="fb"></div>';
+  if (auto) speak(it.w);
+}
+function pick(btn){
+  if (answered) return;
+  answered = true;
+  const it = pool[idx], ok = btn.dataset.zh === it.zh;
+  document.querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.zh === it.zh) b.classList.add('right');
+  });
+  if (!ok) btn.classList.add('wrong');
+  finish(ok, it, '');
+}
+
+/* ---------- 回饋（共用） ---------- */
+function finish(ok, it, note){
+  if (ok) score++; else wrong.push(it);
+  document.getElementById('fb').innerHTML =
+    '<div class="fb ' + (ok ? 'ok' : 'no') + '">' +
+      '<h3>' + (ok ? '✅ 答對了！' : '❌ 再記一次') + '</h3>' +
+      (note ? '<div class="zh">' + note + '</div>' : '') +
+      '<div class="ans"><span class="red">' + esc(it.label || it.w) + '</span></div>' +
+      '<div class="zh">' + esc(it.zh) + '</div>' +
+      (PICS[it.w] ? '<div class="scene">' + PICS[it.w] + '</div>' : '') +
+      '<div class="sent">' + hl(it) + '</div>' +
+      '<div class="sent-zh">' + esc(it.sz) + '</div>' +
+      (it.p ? '<div class="phrase">📌 ' + esc(it.p) + '</div>' : '') +
+      '<div class="fb-btns">' +
+        '<button class="sent-btn" onclick="playSent(this,\'' + escapeAttr(it.w) + '\')">🔊 單字</button>' +
+        '<button class="sent-btn" onclick="playSent(this,\'' + escapeAttr(it.full) + '\')">🔊 重播句子</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="next-row"><button class="btn blue" onclick="next()">' + (idx + 1 >= pool.length ? '看成績 🏁' : '下一題 ➜') + '</button></div>';
+  speakFullAnswer(it.full);
+  document.querySelector('.next-row').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function next(){ idx++; render(true); window.scrollTo({top:0, behavior:'smooth'}); }
+
+/* ---------- 本次教材內容 ---------- */
+function showMaterial(){
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  const items = WORDS.filter(x => range === 'all' || x.g === range);
+  const rows = items.map((it, i) =>
+    '<li><div><button class="sent-btn" onclick="playSent(this,\'' + escapeAttr(it.w) + '\')">🔊</button> ' +
+    '<span class="w">' + (i + 1) + '. ' + esc(it.label || it.w) + '</span> <span class="zh">' + esc(it.zh) + '</span></div>' +
+    '<div class="s"><button class="sent-btn" onclick="playSent(this,\'' + escapeAttr(it.full) + '\')">🔊</button> ' + hl(it) + '</div>' +
+    '<div class="sent-zh">' + esc(it.sz) + '</div>' +
+    (it.p ? '<div class="phrase">📌 ' + esc(it.p) + '</div>' : '') + '</li>').join('');
+  stage.innerHTML = '<div class="all-title" style="margin-top:0">📖 本次教材內容（共 ' + items.length + ' 字）</div>' +
+    '<ul class="all-list">' + rows + '</ul>' +
+    '<div class="end-btns"><button class="btn blue" onclick="start();window.scrollTo({top:0,behavior:\'smooth\'})">開始練習 ➜</button></div>';
+}
+
+/* ---------- 成績 ---------- */
+function renderEnd(){
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  const wrongSet = new Set(wrong.map(x => x.w));
+  const all = WORDS.filter(x => pool.includes(x)).map(it =>
+    '<li><div><button class="sent-btn" onclick="playSent(this,\'' + escapeAttr(it.w) + '\')">🔊</button> ' +
+    '<span class="w">' + esc(it.label || it.w) + '</span> <span class="zh">' + esc(it.zh) + '</span> ' + (wrongSet.has(it.w) ? '❌' : '✅') + '</div>' +
+    '<div class="s"><button class="sent-btn" onclick="playSent(this,\'' + escapeAttr(it.full) + '\')">🔊</button> ' + hl(it) + '</div>' +
+    '<div class="sent-zh">' + esc(it.sz) + '</div></li>').join('');
+  const allHtml = '<div class="all-title">📋 本次全部單字與例句</div><ul class="all-list">' + all + '</ul>';
+  const list = wrong.map(it =>
+    '<li><button class="sent-btn" onclick="playSent(this,\'' + escapeAttr(it.w) + '\')">🔊</button>' +
+    '<b>' + esc(it.label || it.w) + '</b><span>' + esc(it.zh) + '</span></li>').join('');
+  stage.innerHTML = '<div class="center">' +
+    '<div class="hint">' + (mode === 'spell' ? '聽音拼字' : '中文意思選擇') + ' 完成！</div>' +
+    '<div class="score">' + score + ' / ' + pool.length + '</div>' +
+    (wrong.length ? '<div class="hint">要再練習的單字：</div><ul class="wrong-list">' + list + '</ul>' : '<div class="hint">🎉 全部答對！</div>') +
+    '<div class="end-btns">' +
+      (wrong.length ? '<button class="btn" onclick="retryWrong()">再練錯的 ' + wrong.length + ' 題</button>' : '') +
+      '<button class="btn ghost" onclick="start()">重新開始</button>' +
+    '</div>' + allHtml + '</div>';
+}
+function retryWrong(){ start(wrong.slice()); }
+
+start();
+</script>
+</body>
+</html>
