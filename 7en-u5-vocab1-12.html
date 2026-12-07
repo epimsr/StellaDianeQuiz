@@ -45,9 +45,8 @@
         .report-item.r-ng { background: #fff1f0; border: 2px solid #cf1322; }
         .report-item.r-ng .r-head { color: #cf1322; font-weight: bold; }
         .r-red { color: #cf1322; font-weight: bold; }
-        details.rec { border: 1px solid #dadce0; border-radius: 8px; margin-bottom: 8px; padding: 4px 10px; }
-        details.rec summary { min-height: 42px; display: flex; align-items: center; cursor: pointer; font-weight: bold; }
-        details.rec[open] { padding-bottom: 8px; }
+        .rec-btn { width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #dadce0; border-radius: 8px; background: #fff; font-size: 17px; font-weight: bold; color: #202124; cursor: pointer; }
+        .rec-btn.r-red { color: #cf1322; border-color: #ffa39e; }
         .btn-nav:disabled { opacity: 0.35; cursor: not-allowed; }
         .bg-box { margin-top: 14px; padding: 14px; border-radius: 8px; background: #fff; border: 2px solid #f9ab00; color: #202124; }
         .bg-title { font-weight: bold; color: #b06000; margin-bottom: 6px; }
@@ -396,8 +395,9 @@ function renderHistory() {
     const all = loadRecords().slice().reverse();
     const box = document.getElementById('history');
     if (!all.length) { box.innerHTML = ''; return; }
-    box.innerHTML = `<h4 style="margin:22px 0 8px;">📋 作答紀錄（${all.length} 次）</h4>` + all.map(rec =>
-        `<details class="rec"><summary class="${rec.right < rec.total ? 'r-red' : ''}">${recTitle(rec)}</summary>${recItems(rec)}</details>`).join('');
+    const total = all.length;
+    box.innerHTML = `<h4 style="margin:22px 0 8px; font-size:18px;">📋 作答紀錄（${total} 次）</h4>` + all.map((rec, i) =>
+        `<button class="rec-btn ${rec.right < rec.total ? 'r-red' : ''}" onclick="showRecord(${total - 1 - i})"><span>${recTitle(rec)}</span><span>›</span></button>`).join('');
 }
 
 function finish() {
@@ -410,24 +410,33 @@ function finish() {
     });
     const rec = { part: mode === 'A' ? 'Part A' : 'Part B', time: nowText(), total: TOTAL, right: items.filter(it => it.ok).length, items };
     saveRecord(rec);
-    document.getElementById('quiz').classList.add('hidden');
+    showReport(rec);
+}
+// 顯示某一次的成績單（剛交卷的，或從作答紀錄點開的）
+function showReport(rec) {
+    ['home', 'quiz', 'ordinal'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById('result').classList.remove('hidden');
     document.getElementById('report-title').innerText = `Quiz Report｜${recTitle(rec)}`;
     document.getElementById('report-body').innerHTML = recItems(rec);
+    document.getElementById('share-msg').innerHTML = '';
     shotName = `國一上U5_1-12_${rec.part.replace(' ', '')}_${rec.time.slice(5).replace(/[\/: ]/g, '')}.png`;
-    shotBlob = null; prepareShot();
+    shotBlob = null; shotJob = null; shotId++;
+    window.scrollTo(0, 0);
+    prepareShot();
 }
+function showRecord(i) { const rec = loadRecords()[i]; if (rec) showReport(rec); }
 
 // ---- 交卷後：成績單轉成圖片，存到相簿或分享到 LINE ----
-let shotBlob = null, shotName = 'report.png', shotJob = null;
+let shotBlob = null, shotName = 'report.png', shotJob = null, shotId = 0;
 function prepareShot() {
     if (shotJob) return shotJob;
+    const myId = shotId;
     shotJob = html2canvas(document.getElementById('app-content'), {
         scale: 2, backgroundColor: '#ffffff',
         ignoreElements: el => el.dataset && el.dataset.noshot === '1'
     }).then(canvas => new Promise(res => canvas.toBlob(res, 'image/png')))
-      .then(blob => { shotBlob = blob; shotJob = null; return blob; })
-      .catch(() => { shotJob = null; return null; });
+      .then(blob => { if (myId !== shotId) return null; shotBlob = blob; shotJob = null; return blob; })
+      .catch(() => { if (myId === shotId) shotJob = null; return null; });
     return shotJob;
 }
 async function shareReport() {
@@ -445,10 +454,9 @@ async function shareReport() {
         }
         return;
     }
-    // 不支援分享選單的裝置：改成下載圖片
-    const link = document.createElement('a');
-    link.download = shotName; link.href = URL.createObjectURL(blob); link.click();
-    msg.innerText = '已下載成績單圖片。';
+    // 不支援分享選單的瀏覽器：把圖片顯示在頁面上，長按即可存到相簿或分享
+    const url = URL.createObjectURL(blob);
+    msg.innerHTML = `<b>請長按下面的圖片，選「儲存到照片」或「分享」。</b><br><img src="${url}" alt="成績單" style="width:100%; border:1px solid #dadce0; border-radius:8px; margin-top:8px;"><br><a href="${url}" download="${shotName}">或點這裡下載圖片</a>`;
 }
 
 renderHistory();
