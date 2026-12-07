@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國一（上）U5 vocabulary</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --primary: #1a73e8; --secondary: #5f6368; --success: #188038; --error: #d93025; --bg: #f8f9fa; }
+        body { font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; background: var(--bg); margin: 0; padding: 10px; color: #202124; -webkit-tap-highlight-color: transparent; }
+        .container { max-width: 650px; margin: 0 auto; background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: relative; min-height: 90vh; display: flex; flex-direction: column; }
+        .header { text-align: center; border-bottom: 2px solid var(--bg); margin-bottom: 15px; padding-bottom: 10px; position: relative; }
+        .user-selector { margin-top: 10px; display: flex; justify-content: center; gap: 10px; }
+        .user-btn { min-height: 42px; padding: 8px 20px; border-radius: 20px; border: 1px solid #dadce0; background: white; cursor: pointer; font-size: 14px; font-weight: bold; transition: 0.3s; }
+        .user-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .save-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 5px; z-index: 2; }
+        .btn-s { padding: 4px 8px; font-size: 11px; border-radius: 4px; border: 1px solid #dadce0; background: white; cursor: pointer; }
+        .speed-bar { display: flex; align-items: center; justify-content: center; gap: 10px; background: white; border-radius: 999px; box-shadow: 0 3px 14px rgba(0,0,0,0.10); padding: 8px 18px; max-width: 480px; margin: 0 auto 15px; flex-wrap: wrap; }
+        .speed-label { font-size: 0.85rem; font-weight: 800; color: #475569; white-space: nowrap; }
+        .speed-btn { min-height: 42px; font-size: 0.85rem; font-weight: 800; border: 2px solid #e2e8f0; border-radius: 999px; padding: 5px 16px; background: #f8fafc; color: #64748b; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+        .speed-btn:hover { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+        .speed-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
+        .mode-card { width: 100%; padding: 18px; margin: 8px 0; border-radius: 10px; border: none; background: var(--primary); color: white; font-size: 17px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .q-box { background: #f1f3f4; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        .def-text { color: var(--primary); font-weight: bold; margin-bottom: 10px; font-size: 16px; line-height: 1.5; }
+        .def-ch { color: #b06000; font-weight: bold; margin-left: 6px; white-space: nowrap; }
+        .sent-text { font-style: italic; border-left: 4px solid #dadce0; padding-left: 10px; line-height: 1.5; color: #3c4043; background: #fff; padding: 10px; border-radius: 4px; }
+        .opt-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .btn-opt { flex: 1; min-height: 46px; text-align: left; padding: 12px; border: 1px solid #dadce0; border-radius: 8px; background: white; font-size: 15px; cursor: pointer; }
+        .btn-opt:disabled { background: #f1f3f4; color: #9aa0a6; cursor: not-allowed; }
+        .btn-audio { min-height: 42px; min-width: 46px; padding: 10px; background: #e8f0fe; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; color: var(--primary); }
+        .input-field { width: 100%; padding: 14px; font-size: 18px; border: 2px solid #dadce0; border-radius: 8px; box-sizing: border-box; margin-bottom: 10px; text-align: center; }
+        .feedback { margin-top: 15px; padding: 15px; border-radius: 8px; display: none; line-height: 1.6; border: 1px solid #ddd; }
+        .f-correct { background: #e6f4ea; color: var(--success); border-color: #cce8d6; }
+        .f-wrong { background: #fce8e6; color: var(--error); border-color: #f8d0cb; }
+        .nav { display: flex; justify-content: space-between; margin-top: auto; padding-top: 20px; }
+        .btn-nav { min-height: 44px; padding: 10px 20px; border-radius: 6px; border: none; background: var(--secondary); color: white; font-weight: bold; cursor: pointer; }
+        .progress { text-align: center; font-size: 13px; color: var(--secondary); margin-bottom: 10px; }
+        .hidden { display: none; }
+        .report-item { padding: 10px; border-radius: 8px; margin-bottom: 5px; line-height: 1.6; }
+        .report-item.r-ok { background: #f6ffed; border: 1px solid #b7eb8f; }
+        .report-item.r-ok .r-head { color: #389e0d; font-weight: bold; }
+        .report-item.r-ng { background: #fff1f0; border: 2px solid #cf1322; }
+        .report-item.r-ng .r-head { color: #cf1322; font-weight: bold; }
+        .r-red { color: #cf1322; font-weight: bold; }
+        details.rec { border: 1px solid #dadce0; border-radius: 8px; margin-bottom: 8px; padding: 4px 10px; }
+        details.rec summary { min-height: 42px; display: flex; align-items: center; cursor: pointer; font-weight: bold; }
+        details.rec[open] { padding-bottom: 8px; }
+        .btn-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+        .bg-box { margin-top: 14px; padding: 14px; border-radius: 8px; background: #fff; border: 2px solid #f9ab00; color: #202124; }
+        .bg-title { font-weight: bold; color: #b06000; margin-bottom: 6px; }
+        .bg-q { font-weight: bold; margin-bottom: 10px; line-height: 1.6; }
+        .bg-opt { display: block; width: 100%; min-height: 46px; text-align: left; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #dadce0; border-radius: 8px; background: #fff; font-size: 15px; line-height: 1.5; cursor: pointer; color: #202124; }
+        .bg-opt:disabled { cursor: default; color: #5f6368; }
+        .bg-opt.ok { background: #e6f4ea; border-color: #188038; color: #188038; font-weight: bold; }
+        .bg-opt.ng { background: #fce8e6; border-color: #d93025; color: #d93025; }
+        .bg-exp { margin-top: 6px; padding: 10px; border-radius: 6px; background: #fef7e0; line-height: 1.7; font-size: 0.95em; }
+        .bg-hint { color: #d93025; font-size: 0.9em; font-weight: bold; }
+        .mode-card.alt { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+        .ord h3 { margin: 22px 0 10px; font-size: 17px; color: var(--primary); border-left: 4px solid var(--primary); padding-left: 8px; }
+        .ord p { line-height: 1.7; margin: 8px 0; }
+        .ord table { width: 100%; border-collapse: collapse; font-size: 15px; }
+        .ord th { background: #e8f0fe; color: #174ea6; padding: 10px 6px; text-align: left; }
+        .ord td { padding: 6px; border-bottom: 1px solid #e8eaed; vertical-align: middle; }
+        .ord td .btn-audio { min-height: 42px; min-width: 42px; padding: 6px; font-size: 16px; margin-left: 4px; }
+        .ord .abbr { font-weight: bold; color: #b06000; }
+        .ord ul { padding-left: 22px; line-height: 1.9; margin: 8px 0; }
+        .ord .note { background: #fef7e0; border: 1px solid #f9dc8c; border-radius: 8px; padding: 12px; line-height: 1.7; }
+        @media (max-width: 768px) { .container { padding: 16px; } }
+        @media (max-width: 520px) {
+            body { padding: 6px; }
+            .container { padding: 14px 12px; }
+            .header h2 { margin-top: 26px; font-size: 20px; }
+            .mode-card { font-size: 15px; padding: 16px 14px; }
+            .speed-bar { gap: 6px; padding: 8px 10px; }
+        }
+        @media (max-width: 360px) {
+            .speed-btn { padding: 5px 10px; font-size: 0.8rem; }
+            .btn-opt { font-size: 14px; padding: 10px; }
+            .def-text { font-size: 15px; }
+            .ord table { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app-content">
+    <div class="save-tools">
+        <button class="btn-s" onclick="exportImg()">📷 圖片</button>
+        <button class="btn-s" onclick="exportPDF()">📄 PDF</button>
+    </div>
+
+    <div class="header">
+        <h2 id="title-main">國一（上）U5 vocabulary</h2>
+        <div style="font-size: 14px; color: #5f6368; font-weight: bold;">No.1–12 (12 Words)</div>
+    </div>
+
+    <div id="home">
+        <button class="mode-card" onclick="unlockAndStart('A')">Part A: Definition Choice <span>(12 Qs)</span></button>
+        <button class="mode-card" onclick="unlockAndStart('C')">Part B: Spelling Challenge <span>(12 Qs)</span></button>
+        <button class="mode-card alt" onclick="showOrdinal()">📖 序數規則 Ordinal Numbers <span>›</span></button>
+        <div id="history"></div>
+    </div>
+
+    <div id="ordinal" class="ord hidden">
+        <p>英文表示「第幾」的數字稱為 <b>序數（Ordinal Numbers）</b>。</p>
+        <table>
+            <thead><tr><th>中文</th><th>英文縮寫</th><th>英文完整寫法</th></tr></thead>
+            <tbody id="ord-list"></tbody>
+        </table>
+
+        <h3>簡單記憶規則</h3>
+        <ul>
+            <li>尾數是 1 → <b>st</b>（1st、21st、31st）</li>
+            <li>尾數是 2 → <b>nd</b>（2nd、22nd、32nd）</li>
+            <li>尾數是 3 → <b>rd</b>（3rd、23rd、33rd）</li>
+            <li>其他尾數 → <b>th</b>（4th、5th、6th……）</li>
+        </ul>
+        <div class="note"><b>特別注意：</b>11、12、13 結尾的數字是例外，一律使用 <b>th</b>，例如 11th、12th、13th、111th。</div>
+
+        <h3>實際應用</h3>
+        <table>
+            <thead><tr><th>中文</th><th>英文</th></tr></thead>
+            <tbody id="ord-use"></tbody>
+        </table>
+
+        <div class="nav"><button class="btn-nav" onclick="hideOrdinal()">← 回首頁</button></div>
+    </div>
+
+    <div id="quiz" class="hidden">
+        <div class="q-box">
+            <div id="q-def" class="def-text"></div>
+            <div id="q-sent" class="sent-text"></div>
+        </div>
+        <div id="options"></div>
+        <div id="typing" class="hidden">
+            <input type="email" id="ans-in" name="spell-answer" class="input-field" placeholder="Type answer here..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-form-type="other">
+            <button class="btn-audio" style="width:100%; margin-bottom:10px; font-size:14px; background:#fef7e0; color:#5f6368;" onclick="handleSpeak(currentQ.word)">🔊 發音提示</button>
+        </div>
+        <div id="feedback" class="feedback"></div>
+        <div class="nav">
+            <button class="btn-nav" id="prev" onclick="changeQ(-1)">Previous</button>
+            <button class="btn-nav" id="next" onclick="changeQ(1)" style="background: var(--primary);">Next</button>
+        </div>
+    </div>
+
+    <div id="result" class="hidden">
+        <h4 id="report-title">Quiz Report</h4>
+        <div id="report-body"></div>
+        <button class="mode-card" style="margin-top:20px;" onclick="location.reload()">回首頁 Restart</button>
+    </div>
+</div>
+
+<script>
+// U5 English 單字 No.1–12（ch 為單字表上的中文意思）
+const words = [
+    { word: "date", opts: [["day", "(n.)"], ["data", "(n.)"], ["time", "(n.)"]], pos: "(n.)", kk: "[det]", def: "The day, month, and year.", sent: "What's the ________ today?", full: "What's the date today?", ch: "日期", trans: "今天是幾月幾日？" },
+    { word: "November", opts: [["December", "(n.)"], ["October", "(n.)"], ["September", "(n.)"]], pos: "(n.)", kk: "[noˈvɛmbɚ]", def: "The eleventh month of the year.", sent: "It gets cold in ________.", full: "It gets cold in November.", ch: "十一月", trans: "十一月天氣變冷了。",
+      bg: { q: "November（十一月）這個名字是怎麼來的？",
+            opts: ["為了紀念一位羅馬皇帝",
+                   "意思是「下雪的月份」",
+                   "來自拉丁文 novem（九）：古羅馬的曆法從三月開始算，它原本是第九個月",
+                   "意思是「感恩的月份」"],
+            ans: 2,
+            exp: "古羅馬最早的曆法一年從三月開始，November 是第九個月，名字來自拉丁文 novem（九）。後來一月、二月排到最前面，它變成第十一個月，名字卻沒有改。" } },
+    { word: "first", opts: [["fourth", "(adj.)"], ["fast", "(adj.)"], ["second", "(adj.)"]], pos: "(adj.)", kk: "[fɝst]", def: "Coming before all others; number one.", sent: "January is the ________ month of the year.", full: "January is the first month of the year.", ch: "第一", trans: "一月是一年中的第一個月。" },
+    { word: "Thanksgiving", opts: [["Christmas", "(n.)"], ["Halloween", "(n.)"], ["New Year's Eve", "(n.)"]], pos: "(n.)", kk: "[ˌθæŋksˈgɪvɪŋ]", def: "A day when families eat a big dinner together and give thanks.", sent: "We eat turkey on ________.", full: "We eat turkey on Thanksgiving.", ch: "感恩節", trans: "我們在感恩節吃火雞。",
+      bg: { q: "感恩節的由來是什麼？",
+            opts: ["慶祝美國脫離英國獨立",
+                   "1621 年，剛到美洲的移民在當地原住民的幫助下得到好收成，大家一起舉辦宴會慶祝豐收、表達感謝",
+                   "紀念耶穌的誕生",
+                   "慶祝新的一年開始"],
+            ans: 1,
+            exp: "1621 年，搭乘「五月花號」來到美洲普利茅斯的移民，在原住民萬帕諾亞格族的幫助下學會耕種，秋天豐收後一起舉辦宴會慶祝。現在美國的感恩節是每年十一月的第四個星期四。" } },
+    { word: "important", opts: [["interesting", "(adj.)"], ["impossible", "(adj.)"], ["different", "(adj.)"]], pos: "(adj.)", kk: "[ɪmˈpɔrtnt]", def: "Having great value or meaning.", sent: "It is ________ to eat breakfast every day.", full: "It is important to eat breakfast every day.", ch: "重要的", trans: "每天吃早餐是很重要的。" },
+    { word: "holiday", opts: [["birthday", "(n.)"], ["weekend", "(n.)"], ["hobby", "(n.)"]], pos: "(n.)", kk: "[ˈhɑləˌde]", def: "A special day when people do not go to school or work.", sent: "Christmas is my favorite ________.", full: "Christmas is my favorite holiday.", ch: "節日", trans: "聖誕節是我最喜歡的節日。" },
+    { word: "when", opts: [["where", "(adv.)"], ["what", "(pron.)"], ["who", "(pron.)"]], pos: "(adv.)", kk: "[hwɛn]", def: "A question word that asks about time.", sent: "________ is your party?", full: "When is your party?", ch: "何時", trans: "你的派對是什麼時候？" },
+    { word: "fourth", opts: [["four", "(n.)"], ["forty", "(n.)"], ["fifth", "(adj.)"]], pos: "(adj.)", kk: "[forθ]", def: "Coming right after the third; number four.", sent: "April is the ________ month of the year.", full: "April is the fourth month of the year.", ch: "第四", trans: "四月是一年中的第四個月。" },
+    { word: "birthday", opts: [["holiday", "(n.)"], ["Thursday", "(n.)"], ["weekend", "(n.)"]], pos: "(n.)", kk: "[ˈbɝθˌde]", def: "The day of the year when a person was born.", sent: "My ________ is in May.", full: "My birthday is in May.", ch: "生日", trans: "我的生日在五月。" },
+    { word: "also", opts: [["always", "(adv.)"], ["already", "(adv.)"], ["only", "(adv.)"]], pos: "(adv.)", kk: "[ˈɔlso]", def: "Too; in addition.", sent: "I like cats. I ________ like dogs.", full: "I like cats. I also like dogs.", ch: "也；此外", trans: "我喜歡貓，我也喜歡狗。" },
+    { word: "before", opts: [["after", "(prep.)"], ["behind", "(prep.)"], ["between", "(prep.)"]], pos: "(prep.)", kk: "[bɪˈfor]", def: "Earlier than something.", sent: "Wash your hands ________ dinner.", full: "Wash your hands before dinner.", ch: "在…之前", trans: "晚餐前要洗手。" },
+    { word: "around", opts: [["across", "(prep.)"], ["along", "(prep.)"], ["behind", "(prep.)"]], pos: "(prep./adv.)", kk: "[əˈraʊnd]", def: "On all sides of something; near a place; or about (not exactly).", sent: "We sat ________ the table.", full: "We sat around the table.", ch: "圍繞；在…附近（大約）", trans: "我們圍著桌子坐。" }
+];
+const TOTAL = words.length;
+
+let quizSet = [], userHistory = [], curIdx = 0, mode = '', currentQ = null;
+
+
+// ---- 英文發音（Web Speech API）----
+let _voices = [];
+let currentRate = 1.0;
+function loadVoices() { _voices = window.speechSynthesis.getVoices(); }
+loadVoices();
+window.speechSynthesis.onvoiceschanged = loadVoices;
+function getBestVoice() {
+    const preferred = [
+        v => v.name === 'Google US English',
+        v => v.name.includes('Samantha'),
+        v => v.lang === 'en-US' && v.localService,
+        v => v.lang === 'en-US',
+        v => v.lang.startsWith('en'),
+    ];
+    for (const fn of preferred) { const found = _voices.find(fn); if (found) return found; }
+    return null;
+}
+function speak(text) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US'; utter.rate = currentRate; utter.pitch = 1.0; utter.volume = 1.0;
+    const voice = getBestVoice();
+    if (voice) utter.voice = voice;
+    setTimeout(() => window.speechSynthesis.speak(utter), 50);
+}
+function setSpeed(rate) {
+    currentRate = rate;
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.rate) - rate) < 0.001);
+    });
+}
+function handleSpeak(t) { speak(t); }
+function speakFullAnswer(q) { speak(q.full); }
+function escapeAttr(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+// ---- 序數規則 ----
+const ordinals = [
+    ["第一","1st","first"],["第二","2nd","second"],["第三","3rd","third"],["第四","4th","fourth"],
+    ["第五","5th","fifth"],["第六","6th","sixth"],["第七","7th","seventh"],["第八","8th","eighth"],
+    ["第九","9th","ninth"],["第十","10th","tenth"],["第十一","11th","eleventh"],["第十二","12th","twelfth"],
+    ["第十三","13th","thirteenth"],["第十四","14th","fourteenth"],["第十五","15th","fifteenth"],
+    ["第二十","20th","twentieth"],["第二十一","21st","twenty-first"],["第二十二","22nd","twenty-second"],
+    ["第二十三","23rd","twenty-third"],["第三十","30th","thirtieth"],["第一百","100th","hundredth"]
+];
+const ordinalUses = [
+    ["一樓","1st Floor"],["二樓","2nd Floor"],["三樓","3rd Floor"],["六樓","6th Floor"],
+    ["第一名","1st Place"],["第五章","5th Chapter"],["第十四期","14th Phase"],
+    ["十週年","10th Anniversary"],["12月7日","December 7th"]
+];
+function audioBtn(t) { return `<button class="btn-audio" onclick="speak('${escapeAttr(t)}')">🔊</button>`; }
+function showOrdinal() {
+    document.getElementById('ord-list').innerHTML = ordinals.map(o =>
+        `<tr><td>${o[0]}</td><td class="abbr">${o[1]}</td><td>${o[2]} ${audioBtn(o[2])}</td></tr>`).join('');
+    document.getElementById('ord-use').innerHTML = ordinalUses.map(o =>
+        `<tr><td>${o[0]}</td><td>${o[1]} ${audioBtn(o[1])}</td></tr>`).join('');
+    document.getElementById('home').classList.add('hidden');
+    document.getElementById('ordinal').classList.remove('hidden');
+    window.scrollTo(0, 0);
+}
+function hideOrdinal() {
+    window.speechSynthesis.cancel();
+    document.getElementById('ordinal').classList.add('hidden');
+    document.getElementById('home').classList.remove('hidden');
+    window.scrollTo(0, 0);
+}
+
+function unlockAndStart(m) {
+    window.speechSynthesis.cancel();
+    const silent = new SpeechSynthesisUtterance("");
+    window.speechSynthesis.speak(silent);
+    start(m);
+}
+
+function start(m) {
+    mode = m; curIdx = 0; userHistory = [];
+    quizSet = [...words].sort(() => Math.random() - 0.5);
+    document.getElementById('home').classList.add('hidden');
+    document.getElementById('quiz').classList.remove('hidden');
+    render();
+}
+
+// 把例句空格填回答案（句首自動大寫），並標示重點
+function filledSent(q) {
+    const w = q.sent.startsWith('_') ? q.word.charAt(0).toUpperCase() + q.word.slice(1) : q.word;
+    return q.sent.replace(/_+/, `<span style="color:var(--primary); font-weight:bold; text-decoration:underline;">${w}</span>`);
+}
+
+function render() {
+    currentQ = quizSet[curIdx];
+    // Part A：定義後面接單字表的中文意思
+    const defEl = document.getElementById('q-def');
+    if (mode === 'A') defEl.innerHTML = `${currentQ.def}<span class="def-ch">（${currentQ.ch}）</span>`;
+    else defEl.innerText = currentQ.def;
+    document.getElementById('q-sent').innerHTML = `Example: ${currentQ.sent}`;
+    const fb = document.getElementById('feedback');
+    if(userHistory[curIdx]) showFeedback(userHistory[curIdx].ok, userHistory[curIdx].val);
+    else fb.style.display = 'none';
+    if(mode === 'C') {
+        document.getElementById('options').classList.add('hidden');
+        document.getElementById('typing').classList.remove('hidden');
+        document.getElementById('ans-in').value = userHistory[curIdx]?.val || "";
+    } else {
+        document.getElementById('options').classList.remove('hidden');
+        document.getElementById('typing').classList.add('hidden');
+        makeOpts(currentQ);
+    }
+    document.getElementById('next').innerText = (curIdx === TOTAL - 1) ? "Submit Quiz" : "Next";
+    updateNext();
+}
+
+function makeOpts(correct) {
+    // 選項：正確答案 + 這個單字專屬的相似選項（不限本單元單字）
+    let pool = [correct, ...correct.opts.map(o => ({ word: o[0], pos: o[1] }))];
+    const area = document.getElementById('options'); area.innerHTML = '';
+    pool.sort(() => Math.random() - 0.5).forEach(o => {
+        const div = document.createElement('div'); div.className = 'opt-row';
+        div.innerHTML = `<button class="btn-opt" ${userHistory[curIdx]?'disabled':''} onclick="checkAns('${escapeAttr(o.word)}')">${o.word} <b>${o.pos}</b></button><button class="btn-audio" onclick="handleSpeak('${escapeAttr(o.word)}')">🔊</button>`;
+        area.appendChild(div);
+    });
+}
+
+function checkAns(v) {
+    if(!v || userHistory[curIdx]) return;
+    const isR = v.trim().toLowerCase() === currentQ.word.toLowerCase();
+    userHistory[curIdx] = { val: v, ok: isR };
+    if(mode !== 'C') document.querySelectorAll('.btn-opt').forEach(b => b.disabled = true);
+    showFeedback(isR, v);
+    speakFullAnswer(currentQ);
+}
+
+function showFeedback(isR, v) {
+    const fb = document.getElementById('feedback'); fb.style.display = 'block';
+    fb.className = `feedback ${isR ? 'f-correct' : 'f-wrong'}`;
+    const fullSent = filledSent(currentQ);
+    document.getElementById('q-sent').innerHTML = `Example: ${fullSent}`;
+    fb.innerHTML = `
+        <div style="font-weight:bold; border-bottom:1px solid rgba(0,0,0,0.1); padding-bottom:5px; margin-bottom:5px;">${isR ? '✓ Correct!' : '✗ Incorrect. Answer: ' + currentQ.word}</div>
+        <div style="font-size:0.95em;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;"><b style="font-size:1.3em;">${currentQ.word}</b> <button class="btn-audio" style="padding:4px 12px; font-size:14px; margin:0;" onclick="handleSpeak('${escapeAttr(currentQ.word)}')">🔊 Pronounce</button></div>
+            <div style="margin-bottom:8px;"><span style="color:var(--primary); font-weight:bold;">${currentQ.kk}</span> ${currentQ.pos} <b style="margin-left:6px;">${currentQ.ch}</b></div>
+            <div style="margin-top:5px;">
+                <div style="margin-top:6px; padding-left:8px; border-left:3px solid #dadce0;">
+                    <strong>英文例句：</strong>${fullSent}
+                    <button class="btn-audio" style="padding:4px 12px; font-size:14px; margin:4px 0 4px 6px;" onclick="speak('${escapeAttr(currentQ.full)}')">🔊 重播</button><br>
+                    <strong>例句翻譯：</strong>${currentQ.trans}
+                </div>
+            </div>
+        </div>`;
+    if (hasBg(currentQ)) fb.innerHTML += bgBlock(currentQ, userHistory[curIdx]);
+    updateNext();
+}
+
+// ---- 背景知識題（Part A 特定單字，中文選擇題）----
+function hasBg(q) { return mode === 'A' && !!q.bg; }
+function bgBlock(q, h) {
+    const done = h && h.bgVal !== undefined;
+    const opts = q.bg.opts.map((o, i) => {
+        let cls = 'bg-opt';
+        if (done && i === q.bg.ans) cls += ' ok';
+        else if (done && i === h.bgVal) cls += ' ng';
+        return `<button class="${cls}" ${done ? 'disabled' : ''} onclick="checkBg(${i})">${'ABCD'[i]}. ${o}</button>`;
+    }).join('');
+    const tail = done
+        ? `<div class="bg-exp"><b>${h.bgVal === q.bg.ans ? '✓ 答對了！' : '✗ 答錯了，正確答案是 ' + 'ABCD'[q.bg.ans] + '。'}</b><br>${q.bg.exp}</div>`
+        : `<div class="bg-hint">請先回答這一題，才能到下一題。</div>`;
+    return `<div class="bg-box"><div class="bg-title">🌍 背景知識</div><div class="bg-q">${q.bg.q}</div>${opts}${tail}</div>`;
+}
+function checkBg(i) {
+    const h = userHistory[curIdx];
+    if (!h || h.bgVal !== undefined) return;
+    h.bgVal = i;
+    showFeedback(h.ok, h.val);
+}
+// 沒有完成作答不能到下一題
+function nextBlocked() {
+    const h = userHistory[curIdx];
+    if (!h) return mode !== 'C';            // Part B 的 Next 用來送出拼字
+    return hasBg(currentQ) && h.bgVal === undefined;
+}
+function updateNext() { document.getElementById('next').disabled = nextBlocked(); }
+
+function changeQ(s) {
+    if(s === 1) {
+        if(nextBlocked()) return;
+        if(mode === 'C' && !userHistory[curIdx]) { checkAns(document.getElementById('ans-in').value); return; }
+        if(curIdx === TOTAL - 1) { finish(); return; }
+    }
+    window.speechSynthesis.cancel();
+    curIdx = Math.max(0, curIdx + s); render();
+}
+
+// ---- 作答紀錄（存在這台裝置的瀏覽器，沒有刪除功能）----
+const REC_KEY = 'g7a_u5_vocab_1-12_records';
+function loadRecords() { try { return JSON.parse(localStorage.getItem(REC_KEY)) || []; } catch(e) { return []; } }
+function saveRecord(rec) { try { const all = loadRecords(); all.push(rec); localStorage.setItem(REC_KEY, JSON.stringify(all)); } catch(e) {} }
+function nowText() {
+    const d = new Date(), z = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+function recItems(rec) {
+    return rec.items.map((it, i) => `<div class="report-item ${it.ok ? 'r-ok' : 'r-ng'}">
+        <span class="r-head">Q${i+1}. ${it.ok ? '✓' : '✗'} ${it.word}（${it.ch}）</span><br>
+        Your Answer: <span class="${it.ok ? '' : 'r-red'}">${it.val}</span> | Correct: ${it.word}${it.bgq ? `<br><span class="${it.bgok ? '' : 'r-red'}">🌍 背景知識：${it.bgok ? '✓ 答對' : '✗ 答錯'}（${it.bgq}）</span>` : ''}</div>`).join('');
+}
+function recTitle(rec) { return `${rec.part}｜${rec.time}｜答對 ${rec.right} / ${rec.total}`; }
+function renderHistory() {
+    const all = loadRecords().slice().reverse();
+    const box = document.getElementById('history');
+    if (!all.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<h4 style="margin:22px 0 8px;">📋 作答紀錄（${all.length} 次）</h4>` + all.map(rec =>
+        `<details class="rec"><summary class="${rec.right < rec.total ? 'r-red' : ''}">${recTitle(rec)}</summary>${recItems(rec)}</details>`).join('');
+}
+
+function finish() {
+    window.speechSynthesis.cancel();
+    const items = quizSet.map((q, i) => {
+        const h = userHistory[i] || { val: "N/A", ok: false };
+        const it = { word: q.word, ch: q.ch, val: h.val, ok: h.ok };
+        if (hasBg(q)) { it.bgq = q.bg.q; it.bgok = h.bgVal === q.bg.ans; }
+        return it;
+    });
+    const rec = { part: mode === 'A' ? 'Part A' : 'Part B', time: nowText(), total: TOTAL, right: items.filter(it => it.ok).length, items };
+    saveRecord(rec);
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('result').classList.remove('hidden');
+    document.getElementById('report-title').innerText = `Quiz Report｜${recTitle(rec)}`;
+    document.getElementById('report-body').innerHTML = recItems(rec);
+}
+
+async function exportImg() {
+    const canvas = await html2canvas(document.getElementById('app-content'));
+    const link = document.createElement('a');
+    link.download = `國一上U5_1-12_1207.png`;
+    link.href = canvas.toDataURL(); link.click();
+}
+
+async function exportPDF() {
+    const { jsPDF } = window.jspdf; const doc = new jsPDF();
+    const canvas = await html2canvas(document.getElementById('app-content'));
+    doc.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, 190, 0);
+    doc.save(`國一上U5_1-12_1207.pdf`);
+}
+
+renderHistory();
+</script>
+</body>
+</html>
